@@ -8,7 +8,7 @@ import pytest
 from harness.fixtures import EXPRESSIONS
 from harness.flow import Run, fixture_call
 from harness.grade import grade
-from harness.interpreter import same
+from harness.interpreter import Expression, same
 from harness.reports import Store, bundle, report_files
 from harness.suite import INDEX, TASKS, selected
 
@@ -42,6 +42,18 @@ def test_number_checks():
     assert not same([1], [True])
     assert not same(1.00003, 1)
     assert not same([], ())
+
+
+def test_next_consumes_only_first_element():
+    source = "next((10 // n for n in values), None)"
+    for values, expected in [([2, 0], 5), ([], None)]:
+        expr = Expression(source)
+        assert expr.read(expr.tree, {"values": values}) == expected
+    expr = Expression("next(iter(values), 0)")
+    assert expr.read(expr.tree, {"values": []}) == 0
+    expr = Expression("next(values, None)")
+    with pytest.raises(TypeError):
+        expr.read(expr.tree, {"values": [1]})
 
 
 def test_advisory_does_not_count():

@@ -113,6 +113,17 @@ class Expression:
             raise ValueError("step limit")
         return check(self.walk(node, env))
 
+    def items(self, node, env):
+        """Consume one bounded comprehension. next() must short-circuit unused elements."""
+        if len(node.generators) != 1:
+            raise ValueError("one comprehension clause")
+        it = node.generators[0]
+        for value in self.read(it.iter, env):
+            inner = env.copy()
+            bind(it.target, value, inner)
+            if all(self.read(c, inner) for c in it.ifs):
+                yield self.read(node.elt, inner)
+
     def walk(self, n, env):
         def ev(node):
             return self.read(node, env)
@@ -158,15 +169,9 @@ class Expression:
                 ]
             return x[ev(n.slice)]
         if isinstance(n, (ast.ListComp, ast.GeneratorExp, ast.SetComp)):
-            if len(n.generators) != 1:
-                raise ValueError("one comprehension clause")
-            it = n.generators[0]
             result = []
-            for value in ev(it.iter):
-                inner = env.copy()
-                bind(it.target, value, inner)
-                if all(self.read(c, inner) for c in it.ifs):
-                    result.append(self.read(n.elt, inner))
+            for value in self.items(n, env):
+                result.append(value)
                 if len(result) > 256:
                     raise ValueError("length limit")
             return set(result) if isinstance(n, ast.SetComp) else result
@@ -194,6 +199,24 @@ class Expression:
             kw = {k.arg: (callback(k.value) if k.arg == "key" else ev(k.value)) for k in n.keywords}
             func = n.func
             if isinstance(func, ast.Name):
+                if func.id == "next" and not kw and len(n.args) in (1, 2):
+                    source = n.args[0]
+                    if isinstance(source, ast.GeneratorExp):
+                        values = self.items(source, env)
+                    elif (
+                        isinstance(source, ast.Call)
+                        and isinstance(source.func, ast.Name)
+                        and source.func.id in ("iter", "map", "filter", "enumerate", "zip", "reversed")
+                    ):
+                        if source.func.id == "iter":
+                            if len(source.args) != 1 or source.keywords:
+                                raise ValueError("iter arguments")
+                            values = iter(ev(source.args[0]))
+                        else:
+                            values = iter(ev(source))
+                    else:
+                        raise TypeError("iterator required")
+                    return next(values, ev(n.args[1])) if len(n.args) == 2 else next(values)
                 if func.id in ("map", "filter") and len(n.args) == 2 and not kw:
                     return list(
                         (map if func.id == "map" else filter)(callback(n.args[0]), ev(n.args[1]))
@@ -242,7 +265,15 @@ def grade(source, params, rows):
             if type(value) in (set, tuple, dict) or len(json.dumps(value, ensure_ascii=False)) > 1200:
                 raise ValueError("output type or size")
             row.update(actual=value, passed=same(value, expect))
-        except (ArithmeticError, LookupError, TypeError, ValueError, SyntaxError, RecursionError) as exc:
+        except (
+            ArithmeticError,
+            LookupError,
+            TypeError,
+            ValueError,
+            SyntaxError,
+            RecursionError,
+            StopIteration,
+        ) as exc:
             row["error"] = type(exc).__name__
         out.append(row)
     return out
