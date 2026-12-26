@@ -6,6 +6,7 @@ import json
 import os
 from http.client import HTTPConnection
 
+from . import examples
 from .suite import INDEX
 
 TAGS = {"lead": "qwen3.5:9b", "coder": "qwen2.5-coder:7b", "reviewer": "qwen3.5:4b"}
@@ -17,11 +18,10 @@ ACTIONS = {
     "repair": "coder",
     "summary": "lead",
 }
-REVISION = "expr-ko-2"
+REVISION = "expr-ko-3"
 FIELDS = {
     "plan": {"approach": "string", "boundary": "string"},
     "build": {"expression": "string"},
-    "design": {"args_json": "string", "expected_json": "string", "reason": "string"},
     "review": {"verdict": "boolean", "note": "string"},
     "repair": {"expression": "string"},
     "summary": {"conclusion": "string", "follow_up": "string"},
@@ -30,7 +30,7 @@ SYSTEM = {
     "plan": "You lead a Python implementation team. Give one short algorithm hint and one boundary to check. Do not give code. English, under 30 words per field.",
     "build": "Write one pure Python 3.11 return expression. Return it in expression without return, assignment, code fences or function definition.",
     "repair": "Correct the previous expression using the failing example and contract. Produce one pure Python 3.11 expression with no return, no assignment, no markdown. Generalize to all inputs.",
-    "design": "Design ONE tiny edge case, using no more than FOUR values per list. Never enumerate a full range. args_json encodes the positional arguments as a JSON array. Wrap a single list argument in an outer array, e.g. [[2,1]]. expected_json encodes the result as JSON. Use null for None. Give one short reason in Korean.",
+    "design": "Design ONE small test for this exact function. Write values for the named parameters, the expected result for those values, and one short reason in Korean. Use at most four items in each list. Use only the given input to compute the answer. Do not enumerate an entire range.",
     "review": "Independently review the proposed expression against the contract and your example. Give a boolean verdict, and one concrete reason or fix in Korean. Your opinion never changes a test result.",
     "summary": "Summarize the supplied run in two concise Korean sentences, one per field. State what needs further checking. Use supplied numbers only. Do not claim that all issues are solved.",
 }
@@ -133,12 +133,16 @@ def infer(role, action, key, context):
         system += RULES
     if undeclared:
         system += f" The only function inputs are: {task.params}. Keep those variable names verbatim."
-    schema = {
-        "type": "object",
-        "properties": {name: {"type": kind} for name, kind in FIELDS[action].items()},
-        "required": list(FIELDS[action]),
-        "additionalProperties": False,
-    }
+    schema = (
+        examples.schema(task)
+        if action == "design"
+        else {
+            "type": "object",
+            "properties": {name: {"type": kind} for name, kind in FIELDS[action].items()},
+            "required": list(FIELDS[action]),
+            "additionalProperties": False,
+        }
+    )
     prompt = {"function": task.signature, "requirement": task.spec} if action != "summary" else {}
     prompt.update({"hints": context, "response_schema": schema})
     if len(json.dumps(prompt)) > 10000:
@@ -162,7 +166,8 @@ def infer(role, action, key, context):
     res = local("POST", "/api/chat", payload, timeout=165)
     warning = None
     try:
-        data = _decode(action, res["message"]["content"])
+        content = res["message"]["content"]
+        data = examples.unpack(task, content) if action == "design" else _decode(action, content)
     except (ValueError, KeyError, TypeError, RecursionError):
         # A missing advisory is not a verdict. Never substitute fixtures for an inference.
         if action not in ("design", "review"):

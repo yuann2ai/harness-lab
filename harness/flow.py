@@ -101,7 +101,7 @@ class Run:
             return {"build": await self.span(key, "build", s["plan"], ["plan"])}
 
         async def design(s):
-            return {"design": await self.span(key, "design", {"check": s["plan"]["boundary"]}, ["plan"])}
+            return {"design": await self.span(key, "design", {}, ["plan"])}
 
         async def review(s):
             return {
