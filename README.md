@@ -1,0 +1,73 @@
+# Harness Lab
+
+**로컬 LLM 세 대가 함께 쓴 코드에서, 한 번의 수정 기회가 통과율을 얼마나 높일까?**
+
+LangGraph가 계획, 구현, 테스트 설계, 리뷰, 재평가를 조율한다. 첫 답과 수정 답은 같은 테스트로 채점한다. 브라우저에서 단계별 소요 시간과 두 답의 차이를 확인하고, 결과를 CSV·JSONL·ZIP으로 내려받을 수 있다.
+
+## 먼저 실행해 보기
+
+Python 3.11~3.13과 [uv](https://docs.astral.sh/uv/)가 필요하다.
+
+```sh
+git clone https://github.com/yuann2ai/harness-lab.git
+cd harness-lab
+uv sync --frozen
+uv run --frozen python -m harness web
+```
+
+[로컬 대시보드](http://127.0.0.1:8911)에서 **새 평가 → 예시 실행 → 평가 시작**을 누른다. 예시 모드는 미리 작성한 응답을 사용하며 GPU나 API 키가 필요 없다. 실측 모드는 모델 3대가 준비된 경우에만 활성화된다. 연결이 끊겨도 예시 응답으로 대체하지 않는다.
+
+## 세 에이전트의 역할
+
+| 역할 | 모델 (Ollama) | 하는 일 |
+| --- | --- | --- |
+| 팀장 | [Qwen3.5 9B](https://ollama.com/library/qwen3.5:9b) | 계획, LangGraph 실행, 최종 요약 |
+| 개발 | [Qwen2.5-Coder 7B](https://ollama.com/library/qwen2.5-coder:7b) | 코드 작성, 실패 시 한 번 수정, 로컬 UI |
+| 검증 | [Qwen3.5 4B](https://ollama.com/library/qwen3.5:4b) | 독립적인 경계 사례 설계, 첫 답 코드 리뷰 |
+
+```mermaid
+flowchart LR
+  A[계획] --> B[코드 작성]
+  A --> C[테스트 설계]
+  B --> D[리뷰]
+  C --> D
+  D --> E{고정 테스트}
+  E -->|통과| H[결과 기록]
+  E -->|실패| F[코드 수정 1회]
+  F --> G[동일 테스트로 재평가]
+  G --> H
+  H --> I[전체 요약]
+```
+
+각 PC는 자신의 모델 한 개를 로컬 Ollama에서 실행한다. 모델 간에 VRAM을 합치지 않는다. [클러스터 구성과 실행 절차](docs/cluster.md)를 참고한다.
+
+## 측정 방법
+
+- **고정 세트**는 GPU 선택, 중앙값, 중복 제거, 요청 수 제한, 연속 장애, P95, 과금, 재시도, 배치, 최대 부하의 10개 함수와 61개 사례로 구성한다.
+- **A**는 최초 답이다. **B**는 A가 실패한 과제에만 첫 실패 사례와 리뷰를 전달해 한 번 수정한 결과다. 이미 통과한 답은 그대로 둔다.
+- 과제별 고정 테스트를 모두 맞히면 통과한다. 과제 통과율 변화는 B와 A의 퍼센트포인트 차이다. 모델이 제안한 사례와 리뷰는 참고 자료이며 점수에 영향을 주지 않는다.
+- 첫 계획부터 해당 판정까지 경과 시간을 잰다. 두 작업이 병렬로 겹친 시간은 한 번만 계산한다. 토큰은 단계별 입력과 출력을 합산한다. 최종 요약 비용은 실행 전체에만 더한다.
+- 추가 피드백을 허용한 효과를 확인하는 실험이다. 서로 다른 모델 또는 추론 엔진의 속도 순위를 측정하지 않는다. 공개된 작은 과제 세트라 실제 서비스의 일반화 성능을 대표하지 않는다.
+
+## 코드 실행과 결과 보존
+
+모델은 함수의 반환식 하나를 제안한다. [평가기](harness/interpreter.py)는 제한된 Python AST만 해석한다. 파일·네트워크·모듈 로딩을 위한 명령은 지원하지 않는다. Python 하위 프로세스의 고립 옵션과 시간 제한을 적용한다. 일반적인 비신뢰 코드의 실행 환경으로 사용하면 안 된다.
+
+웹 서비스는 `127.0.0.1:8911`에서만 수신한다. 실행 기록은 `.runs/`에 저장한다. 모델 응답과 생성 코드를 포함하므로 외부 공유 전 내용을 확인해야 한다.
+
+| 다운로드 | 내용 |
+| --- | --- |
+| `report.json` | 모델 식별자, 프롬프트 버전, 설정, 과제별 응답과 판정, 지표 |
+| `metrics.csv` | 과제별 최초·최종 통과, 수정 여부, 시간, 토큰 |
+| `traces.jsonl` | 실행 및 단계 ID, 부모 단계 ID, 시간, 토큰, 모델, 상태 |
+| `bundle.zip` | 위 파일, 최초·수정 코드 텍스트, 고정·추가 사례 |
+
+## 개발 검증
+
+```sh
+uv run --frozen pytest -q
+uv run --frozen ruff check harness tests
+uv run --frozen ruff format --check harness tests
+```
+
+구현에는 [LangGraph의 병렬 분기와 평가 루프](https://docs.langchain.com/oss/python/langgraph/workflows-agents), [Ollama 구조화 출력](https://docs.ollama.com/capabilities/structured-outputs)과 [모델 목록 API](https://docs.ollama.com/api/tags)를 사용한다.

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/lab.css">
+  <title>Harness Lab · 에이전트 평가</title>
+  <script src="/static/lab.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">본문으로 이동</a>
+  <header class="topbar">
+    <div class="frame top">
+      <a class="brand" href="/" aria-label="Harness Lab 홈"><img src="/static/mark.svg" width="32" height="32" alt="">Harness Lab</a>
+      <nav aria-label="기본 메뉴">
+        <button id="activeNav" class="navlink selected" data-act="overview">평가 대시보드</button>
+        <button class="navlink" data-act="history">실행 기록</button>
+        <button class="navlink" data-act="guide">평가 기준</button>
+      </nav>
+      <button id="fleet" data-act="fleet" class="fleet"></button>
+    </div>
+  </header>
+  <main class="frame" id="content">
+    <div class="title">
+      <div><div class="heading"><h1>에이전트 평가</h1><span id="mode"></span></div><div id="meta" class="meta"></div></div>
+      <div class="actions">
+        <button class="btn" id="export" data-act="export" disabled><span data-icon="download"></span>내보내기</button>
+        <button class="btn primary" id="create" data-act="new"><span data-icon="play"></span>새 평가</button>
+      </div>
+    </div>
+    <div id="notice" role="status"></div>
+    <section aria-label="에이전트 연결 상태" id="agents" class="agents"></section>
+    <div id="report"><div class="empty">실행 기록을 불러오는 중입니다.</div></div>
+  </main>
+  <footer class="frame"><span>Harness Lab &nbsp; / &nbsp; LangGraph + Ollama</span><span id="version"></span></footer>
+  <dialog id="modal" aria-labelledby="modalHead"><div id="modalBody"></div></dialog>
+  <div class="toast" role="status" id="toast" hidden></div>
+</body>
+</html>
