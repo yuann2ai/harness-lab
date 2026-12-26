@@ -20,8 +20,12 @@
 !/docs/*.md
 !/docs/*.svg
 !/docs/dashboard.png
-!/evidence/
-!/evidence/*.json
-!/evidence/*.jsonl
-!/evidence/*.csv
-!/evidence/*.md
+!/docs/repeats/
+!/docs/repeats/run-02.json
+!/docs/repeats/run-03.json
+!/harness/web/evidence/
+!/harness/web/evidence/report.json
+!/harness/web/evidence/traces.jsonl
+!/harness/web/evidence/metrics.csv
+!/harness/web/evidence/bundle.zip
+!/harness/web/evidence/evaluation.pdf

@@ -55,6 +55,10 @@ const shapes = {
 const icon = (k) =>
   `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="${k === "play" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[k]}"/></svg>`;
 document.querySelectorAll("[data-icon]").forEach((s) => (s.innerHTML = icon(s.dataset.icon)));
+const query = new URLSearchParams(location.search);
+const archiveRoot = "/static/evidence/";
+let archive;
+const isArchive = (r) => !!archive && r?.id === archive.id;
 let state,
   run,
   id,
@@ -66,7 +70,8 @@ let state,
   prevRun,
   toastTimer,
   fetchId = 0;
-const modeLabel = (mode) => (mode === "live" ? "모델 실측" : "예시 실행");
+const modeLabel = (r) =>
+  isArchive(r) ? "공개 실측 보고서" : r.mode === "live" ? "모델 실측" : "예시 실행";
 const badge = (str, cls = "") => `<span class="flag ${cls}">${str}</span>`;
 const score = (data) =>
   data
@@ -230,7 +235,7 @@ function detail() {
       <pre class="code"><em>def</em> ${esc(r.signature)}:\n    <em>return</em> ${esc(r[v].expression)}</pre></div>`,
       )
       .join("")}</div>
-      <div class="note">${r.repaired ? "첫 실패 사례를 개발 에이전트에게 전달한 뒤 같은 고정 테스트를 적용했습니다." : "첫 답안이 고정 테스트를 모두 통과해 수정하지 않았습니다."} 생성된 코드는 검토 후 사용하세요.</div>`;
+      <div class="note">${r.repaired ? (r.first.expression === r.final.expression ? "수정을 요청했지만 같은 답안이 돌아왔습니다." : "첫 실패 사례를 개발 에이전트에게 전달한 뒤 같은 고정 테스트를 적용했습니다.") : "첫 답안이 고정 테스트를 모두 통과해 수정하지 않았습니다."} 생성된 코드는 검토 후 사용하세요.</div>`;
   } else if (tab === "checks") {
     function check(c, i, first) {
       return `<details class="test" ${c.passed && first?.passed ? "" : "open"}><summary>${i} &nbsp; ${first ? score(first) + " " + icon("arrow") + " " : ""}${score(c)}</summary>
@@ -246,7 +251,8 @@ function detail() {
       <div class="text-block"><h3>팀장 계획</h3><p>${esc(r.plan.approach)} ${esc(r.plan.boundary)}</p></div>
       <div class="text-block"><h3>테스트 설계</h3><p>${esc(r.design.reason)}</p></div>
       <div class="text-block"><h3>첫 답안 리뷰 ${r.review.verdict == null ? badge("의견 없음", "warn") : r.review.verdict ? badge("승인 의견", "good") : badge("수정 의견", "warn")}</h3><p>${esc(r.review.note)}</p></div>
-      <div class="note">모델의 의견은 점수에 반영하지 않습니다. 고정 테스트의 결과만으로 통과 여부를 결정합니다.</div>`;
+      <div class="note"><div class="between"><b>첫 답안 고정 테스트 · ${r.first.correct} / ${r.first.total}</b>${score(r.first)}</div>
+        <p>${r.review.verdict != null && r.review.verdict !== r.first.passed ? "리뷰 의견과 고정 테스트 판정이 다릅니다. " : ""}점수는 고정 테스트 결과로 결정합니다.</p></div>`;
   }
   return `<section class="panel detail" id="detail">
     <div class="dt-head"><div><h2>${esc(t?.title || focusKey)} ${r?.repaired ? badge("재시도 1회", "live") : ""}</h2><code>${esc(t?.signature)}</code></div>
@@ -256,7 +262,7 @@ function detail() {
 }
 function render() {
   fleet();
-  el("mode", run ? badge(modeLabel(run.mode), run.mode === "live" ? "live" : "warn") : "");
+  el("mode", run ? badge(modeLabel(run), run.mode === "live" ? "live" : "warn") : "");
   const bullet = "<i></i>";
   el(
     "meta",
@@ -270,6 +276,8 @@ function render() {
       : "로컬 LLM 세 대의 협업과 자동 수정 효과를 비교합니다.",
   );
   let notices = "";
+  if (isArchive(run))
+    notices += `<div class="notice archive">${icon("doc")}<span>세 노드에서 같은 조건으로 세 번 평가한 첫 실행입니다. 모델 연결 표시는 현재 상태입니다.</span>${btn("findings", "결과 해설 " + icon("go"), "link")}</div>`;
   if (run?.status === "error")
     notices += `<div class="notice error">${icon("info")} 평가 중단 · ${esc(run.error)}. 완료된 과제만 집계했습니다. ${btn("fleet", "연결 확인", "link")}</div>`;
   const warnings = run?.spans.filter((s) => s.warning).length || 0;
@@ -298,7 +306,7 @@ function render() {
     "report",
     `${run.metrics ? metricsPanel(run.metrics) : ""}<div class="workspace">${taskTable()}${detail()}</div>` +
       (run.summary
-        ? `<section class="panel summary"><div class="between"><h2>팀장 요약</h2><small>${run.mode === "live" ? `종합 포함 ${f(run.total_tokens)}토큰` : "예시 응답"}</small></div>
+        ? `<section class="panel summary"><div class="between"><h2>팀장 요약</h2>${isArchive(run) ? `<a class="link" href="${archiveRoot}evaluation.pdf" download="harness-lab-evaluation.pdf">${icon("download")} 보고서 PDF</a>` : btn("findings", "결과 해설 " + icon("go"), "link")}</div><small>${run.mode === "live" ? `종합 포함 ${f(run.total_tokens)}토큰` : "예시 응답"}</small>
     <p>${esc(run.summary.conclusion)} ${esc(run.summary.follow_up)}</p></section>`
         : ""),
   );
@@ -322,7 +330,7 @@ function newRun() {
     <label><strong><input name="mode" type="radio" value="fixture" ${available ? "" : "checked"}> 예시 실행</strong><small>사전 작성 응답 · GPU 불필요</small></label></div>
     <div class="between"><h3>과제 선택</h3>${btn("all", "전체 해제", "link")}</div>
     <div class="choices">${state.tasks.map((t) => `<label class="choice"><input type="checkbox" name="task" value="${esc(t.key)}" checked> ${esc(t.title)}</label>`).join("")}</div>
-    <div class="note">첫 답안이 고정 테스트를 하나라도 통과하지 못하면 한 번만 수정합니다. 추가 테스트와 리뷰는 참고 자료로 보관합니다.</div><div id="runError" role="alert"></div>`,
+    <div class="note">첫 답안이 고정 테스트에서 한 번이라도 실패하면 수정을 한 번 요청합니다. 추가 테스트와 리뷰는 참고 자료로 보관합니다.</div><div id="runError" role="alert"></div>`,
     `<span id="count" class="small"></span>${btn("start", icon("play") + "평가 시작", "btn primary")}`,
   );
   count();
@@ -339,10 +347,10 @@ function count() {
 function listRuns() {
   modal(
     "실행 기록",
-    state.history
+    (archive ? [archive, ...state.history.filter((r) => !isArchive(r))] : state.history)
       .map(
         (r) => `<button class="dl-link" data-act="open" data-val="${esc(r.id)}">
-    <div><b>${date(r.created)} · ${modeLabel(r.mode)}</b><small>#${esc(r.id.slice(0, 8))} · 과제 ${r.keys.length}개 · ${ms(r.duration_ms)}</small></div>
+    <div><b>${date(r.created)} · ${modeLabel(r)}</b><small>#${esc(r.id.slice(0, 8))} · 과제 ${r.keys.length}개 · ${ms(r.duration_ms)}</small></div>
     ${r.status === "done" ? badge(f(r.metrics.final.pass_pct) + "% 통과", "good") : r.status === "error" ? badge("중단", "bad") : badge("실행 중", "live")}${icon("go")}</button>`,
       )
       .join("") || "<p>실행 기록이 없습니다.</p>",
@@ -376,21 +384,49 @@ function showFleet() {
   );
 }
 function showDownloads() {
+  const base = isArchive(run) ? archiveRoot : `/api/runs/${esc(run.id)}/files/`;
   const files = [
     ["bundle.zip", "전체 결과 묶음", "최초·수정 코드, 테스트, 아래 보고서를 ZIP으로 저장"],
     ["metrics.csv", "과제별 지표", "통과 여부, 실행 시간, 토큰 수, 재시도"],
     ["traces.jsonl", "추적 로그", "단계별 시작 시각, 소요 시간, 부모 단계, 모델"],
     ["report.json", "전체 실행 기록", "모델 설정, 모든 응답, 채점 결과, 비교 요약"],
   ];
+  if (isArchive(run))
+    files.unshift(["evaluation.pdf", "실측 보고서", "측정 방법과 성과, 실패한 사례 해설"]);
   modal(
     "결과 내보내기",
-    `<p class="small">#${esc(run.id)} · ${modeLabel(run.mode)} · ${run.cases.length}개 과제 완료</p>` +
+    `<p class="small">#${esc(run.id)} · ${modeLabel(run)} · ${run.cases.length}개 과제 완료</p>` +
       files
         .map(
           ([file, name, desc]) =>
-            `<a class="dl-link" href="/api/runs/${esc(run.id)}/files/${file}" download><div><b>${name} · ${file.split(".")[1].toUpperCase()}</b><small>${desc}</small></div>${icon("download")}</a>`,
+            `<a class="dl-link" href="${base}${file}" download="harness-${esc(run.id)}-${file}"><div><b>${name} · ${file.split(".")[1].toUpperCase()}</b><small>${desc}</small></div>${icon("download")}</a>`,
         )
         .join(""),
+  );
+}
+function findings() {
+  const m = run.metrics;
+  const agreed = run.cases.filter((c) => c.review.verdict === c.first.passed).length;
+  const reviewed = run.cases.filter((c) => c.review.verdict != null).length;
+  const approved = run.cases.filter((c) => c.review.verdict && !c.first.passed).length;
+  const repeated = run.cases.filter((c) => c.repaired && c.first.expression === c.final.expression).length;
+  const fixes = run.cases
+    .filter((c) => c.repaired)
+    .map(
+      (c) =>
+        `<button class="dl-link" data-act="inspect" data-val="${esc(c.key)}">
+      <div><b>${esc(c.title)}</b><small>테스트 ${c.first.correct} → ${c.final.correct} / ${c.tests}개 · ${c.first.expression === c.final.expression ? "동일 코드 반환" : "코드 변경"}</small></div>${score(c.final)}${icon("go")}</button>`,
+    )
+    .join("");
+  modal(
+    "결과 해설",
+    `<div class="guide">
+    <section><h3>수정 요청 ${m.retries}회 중 ${m.recovered}개 과제 통과</h3>
+    <p>고정 테스트 ${m.final.tests}개 중 최초 ${m.initial.tests_passed}개, 최종 ${m.final.tests_passed}개를 통과했습니다. ${m.retries ? `${repeated}개 과제에서 수정 요청 후에도 같은 코드가 돌아왔습니다.` : ""}</p></section>
+    <section><h3>리뷰와 첫 채점 일치 · ${agreed} / ${reviewed}건</h3>
+    <p>검증 모델이 승인한 첫 답안 중 ${approved}개가 고정 테스트에서 실패했습니다. ${reviewed < run.cases.length ? "의견을 받지 못한 건은 일치율 계산에서 제외했습니다." : ""}</p></section>
+    ${fixes ? `<section><h3>수정한 과제의 테스트 열기</h3>${fixes}</section>` : ""}
+    </div><div class="note">${run.mode === "fixture" ? "미리 작성한 예시 응답입니다." : `${esc(run.prompts)} · 추적 단계 ${run.spans.length}개 · 종합 포함 ${f(run.total_tokens)}토큰`}</div>`,
   );
 }
 function guide() {
@@ -411,21 +447,32 @@ function choose(rid) {
   tab = "timeline";
   filter = "all";
   prevRun = null;
+  const u = new URL(location.href);
+  if (isArchive({ id })) u.searchParams.set("view", "report");
+  else u.searchParams.delete("view");
+  if (u.href !== location.href) history.replaceState(null, "", u);
 }
 async function refresh() {
   const ticket = ++fetchId;
   try {
     const fresh = await api("state");
     if (ticket !== fetchId) return;
-    if (!id) choose(fresh.current || fresh.history[0]?.id || null);
+    if (query.get("share") === "1") fresh.labels = {};
+    if (!id)
+      choose(
+        archive && query.get("view") === "report"
+          ? archive.id
+          : fresh.current || fresh.history[0]?.id || archive?.id || null,
+      );
     const info = fresh.history.find((r) => r.id === id);
     const key = JSON.stringify(info);
-    const next =
-      id && (!run || run.id !== id || info?.status === "running" || prevRun !== key)
+    const next = isArchive({ id })
+      ? archive
+      : id && (!run || run.id !== id || info?.status === "running" || prevRun !== key)
         ? await api("runs/" + id)
         : run;
     if (ticket !== fetchId) return;
-    const changed = JSON.stringify(fresh.nodes);
+    const changed = JSON.stringify([fresh.nodes, fresh.current]);
     state = fresh;
     if (!next || !prevState || next !== run) {
       const old = run;
@@ -468,6 +515,16 @@ document.addEventListener("click", async (ev) => {
   }
   if (act === "fleet") showFleet();
   if (act === "guide") guide();
+  if (act === "findings" && run?.metrics) findings();
+  if (act === "inspect") {
+    $("modal").close();
+    filter = "all";
+    focusKey = val;
+    spanId = null;
+    tab = "checks";
+    render();
+    $("detail").scrollIntoView({ block: "start" });
+  }
   if (act === "new") newRun();
   if (act === "export" && run) showDownloads();
   if (act === "all") {
@@ -523,4 +580,24 @@ document.addEventListener("click", async (ev) => {
     }
   }
 });
-listen();
+async function boot() {
+  try {
+    const reply = await fetch(archiveRoot + "report.json");
+    if (reply.ok) {
+      const data = await reply.json();
+      if (
+        data.status === "done" &&
+        data.mode === "live" &&
+        data.metrics &&
+        data.cases?.length === data.keys?.length
+      )
+        archive = data;
+    }
+  } catch {
+    // Local runs are still usable if the optional public report is absent.
+  }
+  await listen();
+  if (query.get("view") === "report" && !archive)
+    toast("공개 보고서를 불러올 수 없어 로컬 기록을 표시합니다.");
+}
+boot();

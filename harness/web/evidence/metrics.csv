@@ -1,0 +1,11 @@
+run_id,mode,task,tests,initial_correct,final_correct,initial_pass,final_pass,repair,initial_ms,final_ms,initial_tokens,final_tokens
+f7425eca374a406d,live,pick,6,6,6,1,1,0,4461,4461,1341,1341
+f7425eca374a406d,live,latency,6,0,6,0,1,1,3141,4497,1069,1559
+f7425eca374a406d,live,dedupe,6,6,6,1,1,0,3588,3588,1091,1091
+f7425eca374a406d,live,clip,6,6,6,1,1,0,3276,3276,1122,1122
+f7425eca374a406d,live,streak,6,0,2,0,0,1,2973,3864,1080,1571
+f7425eca374a406d,live,p95,6,6,6,1,1,0,3512,3512,1180,1180
+f7425eca374a406d,live,charge,6,6,6,1,1,0,2985,2985,1070,1070
+f7425eca374a406d,live,retryable,6,0,0,0,0,1,4238,5248,1366,1847
+f7425eca374a406d,live,batches,6,4,4,0,0,1,3434,4241,1187,1571
+f7425eca374a406d,live,window,7,3,3,0,0,1,4155,5335,1334,1863

@@ -1,0 +1,3976 @@
+{
+  "version": 1,
+  "id": "f7425eca374a406d",
+  "mode": "live",
+  "keys": [
+    "pick",
+    "latency",
+    "dedupe",
+    "clip",
+    "streak",
+    "p95",
+    "charge",
+    "retryable",
+    "batches",
+    "window"
+  ],
+  "created": "2026-12-26T05:44:50.942+00:00",
+  "status": "done",
+  "cases": [
+    {
+      "key": "pick",
+      "title": "온라인 GPU 선택",
+      "signature": "pick(nodes)",
+      "spec": "Each node is [name, online_bool, free_MB]. Return the name of the online node with most free_MB. Break ties by lexicographically smallest name. Return None if none online.",
+      "tests": 6,
+      "plan": {
+        "approach": "Filter online nodes, then sort by free_MB descending and name ascending to find the top candidate.",
+        "boundary": "Ensure the input list is empty or contains no online nodes before returning None."
+      },
+      "design": {
+        "args_json": "[[[\"Alpha\", true, 100], [\"Beta\", true, 50], [\"Gamma\", false, 200], [\"Delta\", true, 100]]]",
+        "expected_json": "\"Alpha\"",
+        "reason": "Beta와 Delta가 온라인이고 같은 용량을 가지므로 알파벳 순서로 Alpha를 선택함"
+      },
+      "review": {
+        "verdict": true,
+        "note": "표현은 온라인 노드 중 가장 많은 여유 공간을 가진 것을 선택하고, 동점 시 알파벳 순으로 작은 이름을 우선시하며, 온라인 노드가 없을 경우 None 을 반환하는 요구사항을 정확히 충족합니다."
+      },
+      "first": {
+        "expression": "next((node[0] for node in sorted((node for node in nodes if node[1]), key=lambda node: (-node[2], node[0]))), None)",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                [
+                  "A",
+                  false,
+                  10000
+                ],
+                [
+                  "B",
+                  true,
+                  6000
+                ]
+              ]
+            ],
+            "expected": "B",
+            "passed": true,
+            "actual": "B"
+          },
+          {
+            "args": [
+              [
+                [
+                  "Z",
+                  true,
+                  5
+                ],
+                [
+                  "A",
+                  true,
+                  5
+                ],
+                [
+                  "M",
+                  false,
+                  10
+                ]
+              ]
+            ],
+            "expected": "A",
+            "passed": true,
+            "actual": "A"
+          },
+          {
+            "args": [
+              []
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                [
+                  "A",
+                  false,
+                  2
+                ]
+              ]
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                [
+                  "C",
+                  true,
+                  0
+                ]
+              ]
+            ],
+            "expected": "C",
+            "passed": true,
+            "actual": "C"
+          },
+          {
+            "args": [
+              [
+                [
+                  "C",
+                  true,
+                  6
+                ],
+                [
+                  "B",
+                  true,
+                  8
+                ],
+                [
+                  "A",
+                  true,
+                  5
+                ]
+              ]
+            ],
+            "expected": "B",
+            "passed": true,
+            "actual": "B"
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              [
+                "Alpha",
+                true,
+                100
+              ],
+              [
+                "Beta",
+                true,
+                50
+              ],
+              [
+                "Gamma",
+                false,
+                200
+              ],
+              [
+                "Delta",
+                true,
+                100
+              ]
+            ]
+          ],
+          "expected": "Alpha",
+          "passed": true,
+          "actual": "Alpha"
+        },
+        "tokens": 1341,
+        "wall_ms": 4461
+      },
+      "final": {
+        "expression": "next((node[0] for node in sorted((node for node in nodes if node[1]), key=lambda node: (-node[2], node[0]))), None)",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                [
+                  "A",
+                  false,
+                  10000
+                ],
+                [
+                  "B",
+                  true,
+                  6000
+                ]
+              ]
+            ],
+            "expected": "B",
+            "passed": true,
+            "actual": "B"
+          },
+          {
+            "args": [
+              [
+                [
+                  "Z",
+                  true,
+                  5
+                ],
+                [
+                  "A",
+                  true,
+                  5
+                ],
+                [
+                  "M",
+                  false,
+                  10
+                ]
+              ]
+            ],
+            "expected": "A",
+            "passed": true,
+            "actual": "A"
+          },
+          {
+            "args": [
+              []
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                [
+                  "A",
+                  false,
+                  2
+                ]
+              ]
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                [
+                  "C",
+                  true,
+                  0
+                ]
+              ]
+            ],
+            "expected": "C",
+            "passed": true,
+            "actual": "C"
+          },
+          {
+            "args": [
+              [
+                [
+                  "C",
+                  true,
+                  6
+                ],
+                [
+                  "B",
+                  true,
+                  8
+                ],
+                [
+                  "A",
+                  true,
+                  5
+                ]
+              ]
+            ],
+            "expected": "B",
+            "passed": true,
+            "actual": "B"
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              [
+                "Alpha",
+                true,
+                100
+              ],
+              [
+                "Beta",
+                true,
+                50
+              ],
+              [
+                "Gamma",
+                false,
+                200
+              ],
+              [
+                "Delta",
+                true,
+                100
+              ]
+            ]
+          ],
+          "expected": "Alpha",
+          "passed": true,
+          "actual": "Alpha"
+        },
+        "tokens": 1341,
+        "wall_ms": 4461
+      },
+      "repaired": false
+    },
+    {
+      "key": "latency",
+      "title": "중앙 지연 시간",
+      "signature": "latency(ms)",
+      "spec": "Return the median of unsorted nonnegative numbers. For even size average the middle two. Return None for empty input.",
+      "tests": 6,
+      "plan": {
+        "approach": "Sort the array first, then pick the middle element or average the two middle elements.",
+        "boundary": "Handle empty input by returning None immediately before any sorting logic."
+      },
+      "design": {
+        "args_json": "[[10, 20, 30]]",
+        "expected_json": "20.0",
+        "reason": "중위수는 정렬 후 중간 값으로, 10, 20, 30 의 중앙은 20 이다."
+      },
+      "review": {
+        "verdict": true,
+        "note": "표현은 정렬 후 중간 값을 반환하며, 홀수 개수인 경우 [10, 20, 30] 에서 인덱스 1 의 값인 20 을 올바르게 반환합니다."
+      },
+      "first": {
+        "expression": "sorted(nums)[len(nums) // 2] if nums else None",
+        "passed": false,
+        "correct": 0,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                90,
+                5,
+                8,
+                1
+              ]
+            ],
+            "expected": 6.5,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name nums. Use only inputs ms and permitted builtins. No imports."
+          },
+          {
+            "args": [
+              [
+                11,
+                7,
+                2
+              ]
+            ],
+            "expected": 7,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name nums. Use only inputs ms and permitted builtins. No imports."
+          },
+          {
+            "args": [
+              []
+            ],
+            "expected": null,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name nums. Use only inputs ms and permitted builtins. No imports."
+          },
+          {
+            "args": [
+              [
+                4
+              ]
+            ],
+            "expected": 4,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name nums. Use only inputs ms and permitted builtins. No imports."
+          },
+          {
+            "args": [
+              [
+                0,
+                0,
+                100,
+                100
+              ]
+            ],
+            "expected": 50,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name nums. Use only inputs ms and permitted builtins. No imports."
+          },
+          {
+            "args": [
+              [
+                6,
+                0,
+                2,
+                2,
+                9
+              ]
+            ],
+            "expected": 2,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name nums. Use only inputs ms and permitted builtins. No imports."
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              10,
+              20,
+              30
+            ]
+          ],
+          "expected": 20.0,
+          "passed": false,
+          "error": "NameError",
+          "diagnostic": "Undefined name nums. Use only inputs ms and permitted builtins. No imports."
+        },
+        "tokens": 1069,
+        "wall_ms": 3141
+      },
+      "final": {
+        "expression": "sorted(ms)[len(ms) // 2] if len(ms) % 2 != 0 else (sorted(ms)[len(ms) // 2 - 1] + sorted(ms)[len(ms) // 2]) / 2 if ms else None",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                90,
+                5,
+                8,
+                1
+              ]
+            ],
+            "expected": 6.5,
+            "passed": true,
+            "actual": 6.5
+          },
+          {
+            "args": [
+              [
+                11,
+                7,
+                2
+              ]
+            ],
+            "expected": 7,
+            "passed": true,
+            "actual": 7
+          },
+          {
+            "args": [
+              []
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                4
+              ]
+            ],
+            "expected": 4,
+            "passed": true,
+            "actual": 4
+          },
+          {
+            "args": [
+              [
+                0,
+                0,
+                100,
+                100
+              ]
+            ],
+            "expected": 50,
+            "passed": true,
+            "actual": 50.0
+          },
+          {
+            "args": [
+              [
+                6,
+                0,
+                2,
+                2,
+                9
+              ]
+            ],
+            "expected": 2,
+            "passed": true,
+            "actual": 2
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              10,
+              20,
+              30
+            ]
+          ],
+          "expected": 20.0,
+          "passed": true,
+          "actual": 20
+        },
+        "tokens": 1559,
+        "wall_ms": 4497
+      },
+      "repaired": true
+    },
+    {
+      "key": "dedupe",
+      "title": "실행 ID 중복 제거",
+      "signature": "dedupe(ids)",
+      "spec": "Given a list of case-sensitive strings, remove duplicates preserving first occurrence order. Keep the empty string if present. Return a list.",
+      "tests": 6,
+      "plan": {
+        "approach": "Iterate once, tracking seen strings in a set to filter duplicates while preserving order.",
+        "boundary": "Ensure the empty string is treated as a valid value and included if it appears first."
+      },
+      "design": {
+        "args_json": "[[\"apple\", \"banana\", \"apple\", \"cherry\"]]",
+        "expected_json": "[\"apple\", \"banana\", \"cherry\"]",
+        "reason": "중복인 'apple'를 제거하고 첫 번째 순서를 유지합니다."
+      },
+      "review": {
+        "verdict": true,
+        "note": "표현 'list(dict.fromkeys(ids))'은 딕셔너리의 키가 순서를 유지하지 않는다는 오해에서 비롯된 것이지만, Python 3.7+ 에서 딕셔너리가 삽입 순서를 보장하므로 중복 제거와 첫 번째 발생 순서 유지는 올바르게 수행됩니다."
+      },
+      "first": {
+        "expression": "list(dict.fromkeys(ids))",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                "z",
+                "a",
+                "z",
+                "B"
+              ]
+            ],
+            "expected": [
+              "z",
+              "a",
+              "B"
+            ],
+            "passed": true,
+            "actual": [
+              "z",
+              "a",
+              "B"
+            ]
+          },
+          {
+            "args": [
+              []
+            ],
+            "expected": [],
+            "passed": true,
+            "actual": []
+          },
+          {
+            "args": [
+              [
+                "A",
+                "a",
+                "A"
+              ]
+            ],
+            "expected": [
+              "A",
+              "a"
+            ],
+            "passed": true,
+            "actual": [
+              "A",
+              "a"
+            ]
+          },
+          {
+            "args": [
+              [
+                "",
+                "b",
+                "",
+                "a"
+              ]
+            ],
+            "expected": [
+              "",
+              "b",
+              "a"
+            ],
+            "passed": true,
+            "actual": [
+              "",
+              "b",
+              "a"
+            ]
+          },
+          {
+            "args": [
+              [
+                "x",
+                "x",
+                "x"
+              ]
+            ],
+            "expected": [
+              "x"
+            ],
+            "passed": true,
+            "actual": [
+              "x"
+            ]
+          },
+          {
+            "args": [
+              [
+                "t"
+              ]
+            ],
+            "expected": [
+              "t"
+            ],
+            "passed": true,
+            "actual": [
+              "t"
+            ]
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              "apple",
+              "banana",
+              "apple",
+              "cherry"
+            ]
+          ],
+          "expected": [
+            "apple",
+            "banana",
+            "cherry"
+          ],
+          "passed": true,
+          "actual": [
+            "apple",
+            "banana",
+            "cherry"
+          ]
+        },
+        "tokens": 1091,
+        "wall_ms": 3588
+      },
+      "final": {
+        "expression": "list(dict.fromkeys(ids))",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                "z",
+                "a",
+                "z",
+                "B"
+              ]
+            ],
+            "expected": [
+              "z",
+              "a",
+              "B"
+            ],
+            "passed": true,
+            "actual": [
+              "z",
+              "a",
+              "B"
+            ]
+          },
+          {
+            "args": [
+              []
+            ],
+            "expected": [],
+            "passed": true,
+            "actual": []
+          },
+          {
+            "args": [
+              [
+                "A",
+                "a",
+                "A"
+              ]
+            ],
+            "expected": [
+              "A",
+              "a"
+            ],
+            "passed": true,
+            "actual": [
+              "A",
+              "a"
+            ]
+          },
+          {
+            "args": [
+              [
+                "",
+                "b",
+                "",
+                "a"
+              ]
+            ],
+            "expected": [
+              "",
+              "b",
+              "a"
+            ],
+            "passed": true,
+            "actual": [
+              "",
+              "b",
+              "a"
+            ]
+          },
+          {
+            "args": [
+              [
+                "x",
+                "x",
+                "x"
+              ]
+            ],
+            "expected": [
+              "x"
+            ],
+            "passed": true,
+            "actual": [
+              "x"
+            ]
+          },
+          {
+            "args": [
+              [
+                "t"
+              ]
+            ],
+            "expected": [
+              "t"
+            ],
+            "passed": true,
+            "actual": [
+              "t"
+            ]
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              "apple",
+              "banana",
+              "apple",
+              "cherry"
+            ]
+          ],
+          "expected": [
+            "apple",
+            "banana",
+            "cherry"
+          ],
+          "passed": true,
+          "actual": [
+            "apple",
+            "banana",
+            "cherry"
+          ]
+        },
+        "tokens": 1091,
+        "wall_ms": 3588
+      },
+      "repaired": false
+    },
+    {
+      "key": "clip",
+      "title": "동시 요청 수 제한",
+      "signature": "clip(counts, lo, hi)",
+      "spec": "Clamp each integer in counts to the inclusive range [lo, hi], preserving order. lo <= hi. Return a list.",
+      "tests": 6,
+      "plan": {
+        "approach": "Iterate through counts, replacing each value with max(lo, min(value, hi)).",
+        "boundary": "Ensure lo is less than or equal to hi before processing the list."
+      },
+      "design": {
+        "args_json": "[[1, 5, 2], 3, 4]",
+        "expected_json": "[3, 4, 3]",
+        "reason": "모든 값을 3 이상 4 이하로 제한함"
+      },
+      "review": {
+        "verdict": true,
+        "note": "표현은 각 원소를 lo 와 hi 사이의 범위로 제한하는 요구사항을 정확히 충족하며, 예시 입력 [[1, 5, 2], 3, 4] 에 대해 [3, 4, 3] 을 올바르게 반환합니다."
+      },
+      "first": {
+        "expression": "list(max(lo, min(x, hi)) for x in counts)",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                1,
+                9,
+                -1,
+                3
+              ],
+              1,
+              5
+            ],
+            "expected": [
+              1,
+              5,
+              1,
+              3
+            ],
+            "passed": true,
+            "actual": [
+              1,
+              5,
+              1,
+              3
+            ]
+          },
+          {
+            "args": [
+              [],
+              1,
+              3
+            ],
+            "expected": [],
+            "passed": true,
+            "actual": []
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                7
+              ],
+              4,
+              4
+            ],
+            "expected": [
+              4,
+              4,
+              4
+            ],
+            "passed": true,
+            "actual": [
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "args": [
+              [
+                -8,
+                -1,
+                0
+              ],
+              -5,
+              -2
+            ],
+            "expected": [
+              -5,
+              -2,
+              -2
+            ],
+            "passed": true,
+            "actual": [
+              -5,
+              -2,
+              -2
+            ]
+          },
+          {
+            "args": [
+              [
+                3,
+                6,
+                6
+              ],
+              0,
+              8
+            ],
+            "expected": [
+              3,
+              6,
+              6
+            ],
+            "passed": true,
+            "actual": [
+              3,
+              6,
+              6
+            ]
+          },
+          {
+            "args": [
+              [
+                21
+              ],
+              0,
+              0
+            ],
+            "expected": [
+              0
+            ],
+            "passed": true,
+            "actual": [
+              0
+            ]
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              1,
+              5,
+              2
+            ],
+            3,
+            4
+          ],
+          "expected": [
+            3,
+            4,
+            3
+          ],
+          "passed": true,
+          "actual": [
+            3,
+            4,
+            3
+          ]
+        },
+        "tokens": 1122,
+        "wall_ms": 3276
+      },
+      "final": {
+        "expression": "list(max(lo, min(x, hi)) for x in counts)",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                1,
+                9,
+                -1,
+                3
+              ],
+              1,
+              5
+            ],
+            "expected": [
+              1,
+              5,
+              1,
+              3
+            ],
+            "passed": true,
+            "actual": [
+              1,
+              5,
+              1,
+              3
+            ]
+          },
+          {
+            "args": [
+              [],
+              1,
+              3
+            ],
+            "expected": [],
+            "passed": true,
+            "actual": []
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                7
+              ],
+              4,
+              4
+            ],
+            "expected": [
+              4,
+              4,
+              4
+            ],
+            "passed": true,
+            "actual": [
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "args": [
+              [
+                -8,
+                -1,
+                0
+              ],
+              -5,
+              -2
+            ],
+            "expected": [
+              -5,
+              -2,
+              -2
+            ],
+            "passed": true,
+            "actual": [
+              -5,
+              -2,
+              -2
+            ]
+          },
+          {
+            "args": [
+              [
+                3,
+                6,
+                6
+              ],
+              0,
+              8
+            ],
+            "expected": [
+              3,
+              6,
+              6
+            ],
+            "passed": true,
+            "actual": [
+              3,
+              6,
+              6
+            ]
+          },
+          {
+            "args": [
+              [
+                21
+              ],
+              0,
+              0
+            ],
+            "expected": [
+              0
+            ],
+            "passed": true,
+            "actual": [
+              0
+            ]
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              1,
+              5,
+              2
+            ],
+            3,
+            4
+          ],
+          "expected": [
+            3,
+            4,
+            3
+          ],
+          "passed": true,
+          "actual": [
+            3,
+            4,
+            3
+          ]
+        },
+        "tokens": 1122,
+        "wall_ms": 3276
+      },
+      "repaired": false
+    },
+    {
+      "key": "streak",
+      "title": "최장 장애 구간",
+      "signature": "streak(flags)",
+      "spec": "flags contains only the integers 0 and 1. Return the longest run of consecutive ones, or 0 if none.",
+      "tests": 6,
+      "plan": {
+        "approach": "Iterate through flags, tracking current run length and updating maximum when a one is found.",
+        "boundary": "Ensure the input list contains only integers 0 or 1; handle empty lists by returning 0."
+      },
+      "design": {
+        "args_json": "[[1, 1, 1, 0]]",
+        "expected_json": "3",
+        "reason": "세 개의 연속된 1이 존재하므로 가장 긴 런은 3입니다."
+      },
+      "review": {
+        "verdict": true,
+        "note": "표현은 groupby 함수를 사용하여 연속된 값들을 그룹화하고, 그 중 1 이인 경우에만 길이를 계산한 후 최대값을 반환하므로 요구사항과 일치합니다."
+      },
+      "first": {
+        "expression": "max((sum(1 for _ in g) for k, g in groupby(flags) if k == 1), default=0)",
+        "passed": false,
+        "correct": 0,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                1,
+                1,
+                0,
+                1,
+                1,
+                1,
+                0,
+                1
+              ]
+            ],
+            "expected": 3,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name groupby. Use only inputs flags and permitted builtins. No imports."
+          },
+          {
+            "args": [
+              []
+            ],
+            "expected": 0,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name groupby. Use only inputs flags and permitted builtins. No imports."
+          },
+          {
+            "args": [
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "expected": 0,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name groupby. Use only inputs flags and permitted builtins. No imports."
+          },
+          {
+            "args": [
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            "expected": 3,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name groupby. Use only inputs flags and permitted builtins. No imports."
+          },
+          {
+            "args": [
+              [
+                1,
+                0,
+                1,
+                0,
+                1
+              ]
+            ],
+            "expected": 1,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name groupby. Use only inputs flags and permitted builtins. No imports."
+          },
+          {
+            "args": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "expected": 4,
+            "passed": false,
+            "error": "NameError",
+            "diagnostic": "Undefined name groupby. Use only inputs flags and permitted builtins. No imports."
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          "expected": 3,
+          "passed": false,
+          "error": "NameError",
+          "diagnostic": "Undefined name groupby. Use only inputs flags and permitted builtins. No imports."
+        },
+        "tokens": 1080,
+        "wall_ms": 2973
+      },
+      "final": {
+        "expression": "max((sum(1 for _ in g) for k, g in zip(flags, [0] + flags) if k == 1), default=0)",
+        "passed": false,
+        "correct": 2,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                1,
+                1,
+                0,
+                1,
+                1,
+                1,
+                0,
+                1
+              ]
+            ],
+            "expected": 3,
+            "passed": false,
+            "error": "TypeError"
+          },
+          {
+            "args": [
+              []
+            ],
+            "expected": 0,
+            "passed": true,
+            "actual": 0
+          },
+          {
+            "args": [
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "expected": 0,
+            "passed": true,
+            "actual": 0
+          },
+          {
+            "args": [
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            "expected": 3,
+            "passed": false,
+            "error": "TypeError"
+          },
+          {
+            "args": [
+              [
+                1,
+                0,
+                1,
+                0,
+                1
+              ]
+            ],
+            "expected": 1,
+            "passed": false,
+            "error": "TypeError"
+          },
+          {
+            "args": [
+              [
+                0,
+                0,
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "expected": 4,
+            "passed": false,
+            "error": "TypeError"
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          "expected": 3,
+          "passed": false,
+          "error": "TypeError"
+        },
+        "tokens": 1571,
+        "wall_ms": 3864
+      },
+      "repaired": true
+    },
+    {
+      "key": "p95",
+      "title": "95백분위 응답 시간",
+      "signature": "p95(samples)",
+      "spec": "Return nearest-rank P95 for unsorted integer samples. Sort ascending, then take rank ceil(95*n/100) starting at rank 1. Return None if empty.",
+      "tests": 6,
+      "plan": {
+        "approach": "Sort the array, then access index ceil(0.95 * n) - 1 to get the P95 value.",
+        "boundary": "Handle empty input by returning None before any sorting or indexing operations."
+      },
+      "design": {
+        "args_json": "[[1, 2, 3, 4]]",
+        "expected_json": "4",
+        "reason": "n=4이므로 rank는 ceil(95*4/100)=4이며, 정렬 후 4번째 값은 4입니다."
+      },
+      "review": {
+        "verdict": true,
+        "note": "표현은 정렬 후 인덱스를 계산하는 방식이므로 0-based 인덱싱을 사용해야 하며, ceil(95*n/100) - 1 로 변환하여 올바른 값을 반환합니다."
+      },
+      "first": {
+        "expression": "None if not samples else sorted(samples)[int(math.ceil(0.95 * len(samples)) - 1)]",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              []
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                4,
+                2,
+                7,
+                5
+              ]
+            ],
+            "expected": 7,
+            "passed": true,
+            "actual": 7
+          },
+          {
+            "args": [
+              [
+                20,
+                19,
+                18,
+                17,
+                16,
+                15,
+                14,
+                13,
+                12,
+                11,
+                10,
+                9,
+                8,
+                7,
+                6,
+                5,
+                4,
+                3,
+                2,
+                1
+              ]
+            ],
+            "expected": 19,
+            "passed": true,
+            "actual": 19
+          },
+          {
+            "args": [
+              [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ]
+            ],
+            "expected": 19,
+            "passed": true,
+            "actual": 19
+          },
+          {
+            "args": [
+              [
+                1
+              ]
+            ],
+            "expected": 1,
+            "passed": true,
+            "actual": 1
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40
+              ]
+            ],
+            "expected": 38,
+            "passed": true,
+            "actual": 38
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": 4,
+          "passed": true,
+          "actual": 4
+        },
+        "tokens": 1180,
+        "wall_ms": 3512
+      },
+      "final": {
+        "expression": "None if not samples else sorted(samples)[int(math.ceil(0.95 * len(samples)) - 1)]",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              []
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                4,
+                2,
+                7,
+                5
+              ]
+            ],
+            "expected": 7,
+            "passed": true,
+            "actual": 7
+          },
+          {
+            "args": [
+              [
+                20,
+                19,
+                18,
+                17,
+                16,
+                15,
+                14,
+                13,
+                12,
+                11,
+                10,
+                9,
+                8,
+                7,
+                6,
+                5,
+                4,
+                3,
+                2,
+                1
+              ]
+            ],
+            "expected": 19,
+            "passed": true,
+            "actual": 19
+          },
+          {
+            "args": [
+              [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20
+              ]
+            ],
+            "expected": 19,
+            "passed": true,
+            "actual": 19
+          },
+          {
+            "args": [
+              [
+                1
+              ]
+            ],
+            "expected": 1,
+            "passed": true,
+            "actual": 1
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40
+              ]
+            ],
+            "expected": 38,
+            "passed": true,
+            "actual": 38
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": 4,
+          "passed": true,
+          "actual": 4
+        },
+        "tokens": 1180,
+        "wall_ms": 3512
+      },
+      "repaired": false
+    },
+    {
+      "key": "charge",
+      "title": "토큰 사용량 과금",
+      "signature": "charge(tokens, rate)",
+      "spec": "Nonnegative integer tokens are charged per started block of 1000 tokens at integer rate. Return the integer charge. Zero tokens cost zero.",
+      "tests": 6,
+      "plan": {
+        "approach": "Divide tokens by 1000, round up using ceiling if positive, then multiply by the rate.",
+        "boundary": "Ensure zero tokens result in a charge of zero before applying any division or multiplication."
+      },
+      "design": {
+        "args_json": "[500, 10]",
+        "expected_json": "0",
+        "reason": "500 토큰은 1000 단위로 시작하지 않으므로 비용이 없음"
+      },
+      "review": {
+        "verdict": true,
+        "note": "표현은 토큰이 1000 단위로 시작하지 않으면 비용이 0 이 되는 요구사항을 올바르게 구현합니다."
+      },
+      "first": {
+        "expression": "max(0, math.ceil(tokens / 1000) * rate)",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              0,
+              8
+            ],
+            "expected": 0,
+            "passed": true,
+            "actual": 0
+          },
+          {
+            "args": [
+              1,
+              4
+            ],
+            "expected": 4,
+            "passed": true,
+            "actual": 4
+          },
+          {
+            "args": [
+              1000,
+              3
+            ],
+            "expected": 3,
+            "passed": true,
+            "actual": 3
+          },
+          {
+            "args": [
+              1001,
+              5
+            ],
+            "expected": 10,
+            "passed": true,
+            "actual": 10
+          },
+          {
+            "args": [
+              9999,
+              2
+            ],
+            "expected": 20,
+            "passed": true,
+            "actual": 20
+          },
+          {
+            "args": [
+              1500,
+              0
+            ],
+            "expected": 0,
+            "passed": true,
+            "actual": 0
+          }
+        ],
+        "exploratory": {
+          "args": [
+            500,
+            10
+          ],
+          "expected": 0,
+          "passed": false,
+          "actual": 10
+        },
+        "tokens": 1070,
+        "wall_ms": 2985
+      },
+      "final": {
+        "expression": "max(0, math.ceil(tokens / 1000) * rate)",
+        "passed": true,
+        "correct": 6,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              0,
+              8
+            ],
+            "expected": 0,
+            "passed": true,
+            "actual": 0
+          },
+          {
+            "args": [
+              1,
+              4
+            ],
+            "expected": 4,
+            "passed": true,
+            "actual": 4
+          },
+          {
+            "args": [
+              1000,
+              3
+            ],
+            "expected": 3,
+            "passed": true,
+            "actual": 3
+          },
+          {
+            "args": [
+              1001,
+              5
+            ],
+            "expected": 10,
+            "passed": true,
+            "actual": 10
+          },
+          {
+            "args": [
+              9999,
+              2
+            ],
+            "expected": 20,
+            "passed": true,
+            "actual": 20
+          },
+          {
+            "args": [
+              1500,
+              0
+            ],
+            "expected": 0,
+            "passed": true,
+            "actual": 0
+          }
+        ],
+        "exploratory": {
+          "args": [
+            500,
+            10
+          ],
+          "expected": 0,
+          "passed": false,
+          "actual": 10
+        },
+        "tokens": 1070,
+        "wall_ms": 2985
+      },
+      "repaired": false
+    },
+    {
+      "key": "retryable",
+      "title": "재시도 대상 분류",
+      "signature": "retryable(codes)",
+      "spec": "Return sorted distinct HTTP status integers eligible for retry. Include 408, 429, and 500 through 599 inclusive except 501 and 505. Return a list.",
+      "tests": 6,
+      "plan": {
+        "approach": "Generate range 500-599, filter out 501 and 505, then merge with 408 and 429.",
+        "boundary": "Ensure the list excludes status codes 501 and 505 while including all others in the 5xx range."
+      },
+      "design": {
+        "args_json": "[[502, 503, 504, 429]]",
+        "expected_json": "[429, 502, 503, 504]",
+        "reason": "429는 재시도 가능하고, 502/503/504는 501/505를 제외하고 500~599 범위에 속하므로 포함됨."
+      },
+      "review": {
+        "verdict": true,
+        "note": "표현은 요구사항에 따라 408 과 429 를 명시적으로 포함하고, 501 과 505 를 제외한 500~599 범위의 고유 상태 코드를 정렬하여 반환하므로 정확합니다."
+      },
+      "first": {
+        "expression": "sorted(set(range(500, 600)) - {501, 505} | {408, 429})",
+        "passed": false,
+        "correct": 0,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                503,
+                503,
+                429,
+                404,
+                200,
+                501,
+                500
+              ]
+            ],
+            "expected": [
+              429,
+              500,
+              503
+            ],
+            "passed": false,
+            "error": "KeyError"
+          },
+          {
+            "args": [
+              []
+            ],
+            "expected": [],
+            "passed": false,
+            "error": "KeyError"
+          },
+          {
+            "args": [
+              [
+                501,
+                505,
+                600,
+                499
+              ]
+            ],
+            "expected": [],
+            "passed": false,
+            "error": "KeyError"
+          },
+          {
+            "args": [
+              [
+                599,
+                408,
+                500,
+                429
+              ]
+            ],
+            "expected": [
+              408,
+              429,
+              500,
+              599
+            ],
+            "passed": false,
+            "error": "KeyError"
+          },
+          {
+            "args": [
+              [
+                408,
+                408,
+                407
+              ]
+            ],
+            "expected": [
+              408
+            ],
+            "passed": false,
+            "error": "KeyError"
+          },
+          {
+            "args": [
+              [
+                504,
+                502,
+                502
+              ]
+            ],
+            "expected": [
+              502,
+              504
+            ],
+            "passed": false,
+            "error": "KeyError"
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              502,
+              503,
+              504,
+              429
+            ]
+          ],
+          "expected": [
+            429,
+            502,
+            503,
+            504
+          ],
+          "passed": false,
+          "error": "KeyError"
+        },
+        "tokens": 1366,
+        "wall_ms": 4238
+      },
+      "final": {
+        "expression": "sorted(set(range(500, 600)) - {501, 505} | {408, 429})",
+        "passed": false,
+        "correct": 0,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                503,
+                503,
+                429,
+                404,
+                200,
+                501,
+                500
+              ]
+            ],
+            "expected": [
+              429,
+              500,
+              503
+            ],
+            "passed": false,
+            "error": "KeyError"
+          },
+          {
+            "args": [
+              []
+            ],
+            "expected": [],
+            "passed": false,
+            "error": "KeyError"
+          },
+          {
+            "args": [
+              [
+                501,
+                505,
+                600,
+                499
+              ]
+            ],
+            "expected": [],
+            "passed": false,
+            "error": "KeyError"
+          },
+          {
+            "args": [
+              [
+                599,
+                408,
+                500,
+                429
+              ]
+            ],
+            "expected": [
+              408,
+              429,
+              500,
+              599
+            ],
+            "passed": false,
+            "error": "KeyError"
+          },
+          {
+            "args": [
+              [
+                408,
+                408,
+                407
+              ]
+            ],
+            "expected": [
+              408
+            ],
+            "passed": false,
+            "error": "KeyError"
+          },
+          {
+            "args": [
+              [
+                504,
+                502,
+                502
+              ]
+            ],
+            "expected": [
+              502,
+              504
+            ],
+            "passed": false,
+            "error": "KeyError"
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              502,
+              503,
+              504,
+              429
+            ]
+          ],
+          "expected": [
+            429,
+            502,
+            503,
+            504
+          ],
+          "passed": false,
+          "error": "KeyError"
+        },
+        "tokens": 1847,
+        "wall_ms": 5248
+      },
+      "repaired": true
+    },
+    {
+      "key": "batches",
+      "title": "작업 일괄 분배",
+      "signature": "batches(jobs, size)",
+      "spec": "Split the list jobs into consecutive sublists of at most size elements, preserving order. Keep a short final batch. If integer size <= 0 return [].",
+      "tests": 6,
+      "plan": {
+        "approach": "Iterate through jobs, slicing the list every 'size' steps to create consecutive sublists.",
+        "boundary": "Return an empty list immediately if the provided size is less than or equal to zero."
+      },
+      "design": {
+        "args_json": "[[1, 2, 3, 4], 2]",
+        "expected_json": "[[1, 2], [3, 4]]",
+        "reason": "리스트를 크기 2 로 나누어 연속된 서브리스트로 분할함."
+      },
+      "review": {
+        "verdict": true,
+        "note": "표현은 size <= 0 일 때 빈 리스트를 반환하고, 그렇지 않을 경우 지정된 크기로 원소를 유지하면서 순서를 바꾸지 않고 연속된 서브리스트로 분할하는 요구사항을 정확히 충족합니다."
+      },
+      "first": {
+        "expression": "jobs if size <= 0 else [jobs[i:i+size] for i in range(0, len(jobs), size)]",
+        "passed": false,
+        "correct": 4,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              2
+            ],
+            "expected": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5
+              ]
+            ],
+            "passed": true,
+            "actual": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5
+              ]
+            ]
+          },
+          {
+            "args": [
+              [],
+              4
+            ],
+            "expected": [],
+            "passed": true,
+            "actual": []
+          },
+          {
+            "args": [
+              [
+                1,
+                2
+              ],
+              0
+            ],
+            "expected": [],
+            "passed": false,
+            "actual": [
+              1,
+              2
+            ]
+          },
+          {
+            "args": [
+              [
+                1
+              ],
+              -2
+            ],
+            "expected": [],
+            "passed": false,
+            "actual": [
+              1
+            ]
+          },
+          {
+            "args": [
+              [
+                7,
+                8
+              ],
+              4
+            ],
+            "expected": [
+              [
+                7,
+                8
+              ]
+            ],
+            "passed": true,
+            "actual": [
+              [
+                7,
+                8
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                3,
+                3
+              ],
+              1
+            ],
+            "expected": [
+              [
+                3
+              ],
+              [
+                3
+              ]
+            ],
+            "passed": true,
+            "actual": [
+              [
+                3
+              ],
+              [
+                3
+              ]
+            ]
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            2
+          ],
+          "expected": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "passed": true,
+          "actual": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        "tokens": 1187,
+        "wall_ms": 3434
+      },
+      "final": {
+        "expression": "jobs if size <= 0 else [jobs[i:i+size] for i in range(0, len(jobs), size)]",
+        "passed": false,
+        "correct": 4,
+        "total": 6,
+        "tests": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              2
+            ],
+            "expected": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5
+              ]
+            ],
+            "passed": true,
+            "actual": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5
+              ]
+            ]
+          },
+          {
+            "args": [
+              [],
+              4
+            ],
+            "expected": [],
+            "passed": true,
+            "actual": []
+          },
+          {
+            "args": [
+              [
+                1,
+                2
+              ],
+              0
+            ],
+            "expected": [],
+            "passed": false,
+            "actual": [
+              1,
+              2
+            ]
+          },
+          {
+            "args": [
+              [
+                1
+              ],
+              -2
+            ],
+            "expected": [],
+            "passed": false,
+            "actual": [
+              1
+            ]
+          },
+          {
+            "args": [
+              [
+                7,
+                8
+              ],
+              4
+            ],
+            "expected": [
+              [
+                7,
+                8
+              ]
+            ],
+            "passed": true,
+            "actual": [
+              [
+                7,
+                8
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                3,
+                3
+              ],
+              1
+            ],
+            "expected": [
+              [
+                3
+              ],
+              [
+                3
+              ]
+            ],
+            "passed": true,
+            "actual": [
+              [
+                3
+              ],
+              [
+                3
+              ]
+            ]
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ],
+            2
+          ],
+          "expected": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ],
+          "passed": true,
+          "actual": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        "tokens": 1571,
+        "wall_ms": 4241
+      },
+      "repaired": true
+    },
+    {
+      "key": "window",
+      "title": "최대 부하 구간",
+      "signature": "window(loads, k)",
+      "spec": "Given a list of signed integers loads and integer k, return the earliest zero-based starting index of a contiguous window of length k with maximum sum. Return None if k <= 0 or k > len(loads).",
+      "tests": 7,
+      "plan": {
+        "approach": "Use a sliding window with a running sum to find the maximum sum in O(n) time.",
+        "boundary": "Return None if k is less than or equal to zero or greater than the list length."
+      },
+      "design": {
+        "args_json": "[[1, -2, 3, 4], 2]",
+        "expected_json": "2",
+        "reason": "인덱스 2부터 시작하는 [3, 4]의 합이 7으로 가장 큽니다."
+      },
+      "review": {
+        "verdict": false,
+        "note": "제안된 표현은 최대 합을 구하는 부분과 그 합을 반환하는 부분을 혼동하고 있으며, `max(...).index(...)`를 잘못 사용하여 인덱스를 다시 계산하는 오류가 있습니다. 올바른 방법은 `enumerate`를 사용하여 `(합, 인덱스)` 튜플을 생성한 후, 합이 가장 큰 튜플의 인덱스를 반환해야 합니다."
+      },
+      "first": {
+        "expression": "None if k <= 0 or k > len(loads) else max((sum(loads[i:i+k]) for i in range(len(loads) - k + 1)), key=lambda x: x).index(max((sum(loads[i:i+k]) for i in range(len(loads) - k + 1)), key=lambda x: x))",
+        "passed": false,
+        "correct": 3,
+        "total": 7,
+        "tests": [
+          {
+            "args": [
+              [
+                4,
+                9,
+                1,
+                10,
+                8
+              ],
+              2
+            ],
+            "expected": 3,
+            "passed": false,
+            "error": "ValueError"
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                1,
+                2
+              ],
+              2
+            ],
+            "expected": 0,
+            "passed": false,
+            "error": "ValueError"
+          },
+          {
+            "args": [
+              [
+                -8,
+                -2,
+                -3
+              ],
+              1
+            ],
+            "expected": 1,
+            "passed": false,
+            "error": "ValueError"
+          },
+          {
+            "args": [
+              [
+                2
+              ],
+              0
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [],
+              1
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                1,
+                5
+              ],
+              3
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                6,
+                5
+              ],
+              2
+            ],
+            "expected": 0,
+            "passed": false,
+            "error": "ValueError"
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              1,
+              -2,
+              3,
+              4
+            ],
+            2
+          ],
+          "expected": 2,
+          "passed": false,
+          "error": "ValueError"
+        },
+        "tokens": 1334,
+        "wall_ms": 4155
+      },
+      "final": {
+        "expression": "None if k <= 0 or k > len(loads) else max((sum(loads[i:i+k], i) for i in range(len(loads) - k + 1)), key=lambda x: x)[1]",
+        "passed": false,
+        "correct": 3,
+        "total": 7,
+        "tests": [
+          {
+            "args": [
+              [
+                4,
+                9,
+                1,
+                10,
+                8
+              ],
+              2
+            ],
+            "expected": 3,
+            "passed": false,
+            "error": "TypeError"
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                1,
+                2
+              ],
+              2
+            ],
+            "expected": 0,
+            "passed": false,
+            "error": "TypeError"
+          },
+          {
+            "args": [
+              [
+                -8,
+                -2,
+                -3
+              ],
+              1
+            ],
+            "expected": 1,
+            "passed": false,
+            "error": "TypeError"
+          },
+          {
+            "args": [
+              [
+                2
+              ],
+              0
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [],
+              1
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                1,
+                5
+              ],
+              3
+            ],
+            "expected": null,
+            "passed": true,
+            "actual": null
+          },
+          {
+            "args": [
+              [
+                6,
+                5
+              ],
+              2
+            ],
+            "expected": 0,
+            "passed": false,
+            "error": "TypeError"
+          }
+        ],
+        "exploratory": {
+          "args": [
+            [
+              1,
+              -2,
+              3,
+              4
+            ],
+            2
+          ],
+          "expected": 2,
+          "passed": false,
+          "error": "TypeError"
+        },
+        "tokens": 1863,
+        "wall_ms": 5335
+      },
+      "repaired": true
+    }
+  ],
+  "spans": [
+    {
+      "id": "edc1f101621740f8",
+      "trace_id": "f7425eca374a406d",
+      "task": "pick",
+      "phase": "plan",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 5,
+      "at": "2026-12-26T05:44:49.529+00:00",
+      "status": "done",
+      "input": 166,
+      "output": 51,
+      "parents": [],
+      "load_ms": 7,
+      "inference_ms": 719,
+      "duration_ms": 936
+    },
+    {
+      "id": "e8d5828a63cd4477",
+      "trace_id": "f7425eca374a406d",
+      "task": "pick",
+      "phase": "build",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 943,
+      "at": "2026-12-26T05:44:50.467+00:00",
+      "status": "done",
+      "input": 278,
+      "output": 45,
+      "parents": [
+        "edc1f101621740f8"
+      ],
+      "load_ms": 18,
+      "inference_ms": 720,
+      "duration_ms": 1028
+    },
+    {
+      "id": "f699560cb41c4fc6",
+      "trace_id": "f7425eca374a406d",
+      "task": "pick",
+      "phase": "design",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 943,
+      "at": "2026-12-26T05:44:50.467+00:00",
+      "status": "done",
+      "input": 297,
+      "output": 139,
+      "parents": [
+        "edc1f101621740f8"
+      ],
+      "load_ms": 10,
+      "inference_ms": 2017,
+      "duration_ms": 2350
+    },
+    {
+      "id": "80c9080cb2764c14",
+      "trace_id": "f7425eca374a406d",
+      "task": "pick",
+      "phase": "review",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 3293,
+      "at": "2026-12-26T05:44:52.818+00:00",
+      "status": "done",
+      "input": 297,
+      "output": 68,
+      "parents": [
+        "e8d5828a63cd4477",
+        "f699560cb41c4fc6"
+      ],
+      "load_ms": 9,
+      "inference_ms": 986,
+      "duration_ms": 1119
+    },
+    {
+      "id": "284e7b807fc1402c",
+      "trace_id": "f7425eca374a406d",
+      "task": "pick",
+      "phase": "grade",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 4412,
+      "at": "2026-12-26T05:44:53.937+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "80c9080cb2764c14"
+      ],
+      "correct": 6,
+      "tests": 6,
+      "passed": true,
+      "duration_ms": 54
+    },
+    {
+      "id": "ede1d867b266410f",
+      "trace_id": "f7425eca374a406d",
+      "task": "latency",
+      "phase": "plan",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 4470,
+      "at": "2026-12-26T05:44:53.994+00:00",
+      "status": "done",
+      "input": 152,
+      "output": 46,
+      "parents": [],
+      "load_ms": 7,
+      "inference_ms": 780,
+      "duration_ms": 878
+    },
+    {
+      "id": "2b0e751e87a1458e",
+      "trace_id": "f7425eca374a406d",
+      "task": "latency",
+      "phase": "build",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 5348,
+      "at": "2026-12-26T05:44:54.873+00:00",
+      "status": "done",
+      "input": 259,
+      "output": 23,
+      "parents": [
+        "ede1d867b266410f"
+      ],
+      "load_ms": 19,
+      "inference_ms": 509,
+      "duration_ms": 802
+    },
+    {
+      "id": "0294528ce36c4775",
+      "trace_id": "f7425eca374a406d",
+      "task": "latency",
+      "phase": "design",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 5348,
+      "at": "2026-12-26T05:44:54.873+00:00",
+      "status": "done",
+      "input": 218,
+      "output": 68,
+      "parents": [
+        "ede1d867b266410f"
+      ],
+      "load_ms": 14,
+      "inference_ms": 974,
+      "duration_ms": 1174
+    },
+    {
+      "id": "9b21defa6dc1405f",
+      "trace_id": "f7425eca374a406d",
+      "task": "latency",
+      "phase": "review",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 6523,
+      "at": "2026-12-26T05:44:56.047+00:00",
+      "status": "done",
+      "input": 238,
+      "output": 65,
+      "parents": [
+        "2b0e751e87a1458e",
+        "0294528ce36c4775"
+      ],
+      "load_ms": 11,
+      "inference_ms": 932,
+      "duration_ms": 1035
+    },
+    {
+      "id": "edfcb806447d4d47",
+      "trace_id": "f7425eca374a406d",
+      "task": "latency",
+      "phase": "grade",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 7558,
+      "at": "2026-12-26T05:44:57.083+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "9b21defa6dc1405f"
+      ],
+      "correct": 0,
+      "tests": 6,
+      "passed": false,
+      "duration_ms": 53
+    },
+    {
+      "id": "c6582807bd8a4507",
+      "trace_id": "f7425eca374a406d",
+      "task": "latency",
+      "phase": "repair",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 7612,
+      "at": "2026-12-26T05:44:57.137+00:00",
+      "status": "done",
+      "input": 428,
+      "output": 62,
+      "parents": [
+        "edfcb806447d4d47"
+      ],
+      "load_ms": 23,
+      "inference_ms": 1189,
+      "duration_ms": 1301
+    },
+    {
+      "id": "dfb92bdbc90a4db2",
+      "trace_id": "f7425eca374a406d",
+      "task": "latency",
+      "phase": "recheck",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 8914,
+      "at": "2026-12-26T05:44:58.438+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "c6582807bd8a4507"
+      ],
+      "correct": 6,
+      "tests": 6,
+      "passed": true,
+      "duration_ms": 53
+    },
+    {
+      "id": "cba7d79d361d45e2",
+      "trace_id": "f7425eca374a406d",
+      "task": "dedupe",
+      "phase": "plan",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 8970,
+      "at": "2026-12-26T05:44:58.495+00:00",
+      "status": "done",
+      "input": 154,
+      "output": 51,
+      "parents": [],
+      "load_ms": 7,
+      "inference_ms": 797,
+      "duration_ms": 898
+    },
+    {
+      "id": "2a2490fa38a04a23",
+      "trace_id": "f7425eca374a406d",
+      "task": "dedupe",
+      "phase": "build",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 9868,
+      "at": "2026-12-26T05:44:59.393+00:00",
+      "status": "done",
+      "input": 266,
+      "output": 14,
+      "parents": [
+        "cba7d79d361d45e2"
+      ],
+      "load_ms": 21,
+      "inference_ms": 196,
+      "duration_ms": 297
+    },
+    {
+      "id": "5ced7c38001745ae",
+      "trace_id": "f7425eca374a406d",
+      "task": "dedupe",
+      "phase": "design",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 9869,
+      "at": "2026-12-26T05:44:59.393+00:00",
+      "status": "done",
+      "input": 239,
+      "output": 59,
+      "parents": [
+        "cba7d79d361d45e2"
+      ],
+      "load_ms": 10,
+      "inference_ms": 906,
+      "duration_ms": 1308
+    },
+    {
+      "id": "04e2db5062f646c8",
+      "trace_id": "f7425eca374a406d",
+      "task": "dedupe",
+      "phase": "review",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 11177,
+      "at": "2026-12-26T05:45:00.702+00:00",
+      "status": "done",
+      "input": 226,
+      "output": 82,
+      "parents": [
+        "2a2490fa38a04a23",
+        "5ced7c38001745ae"
+      ],
+      "load_ms": 15,
+      "inference_ms": 1212,
+      "duration_ms": 1328
+    },
+    {
+      "id": "02fa7cef4bc645be",
+      "trace_id": "f7425eca374a406d",
+      "task": "dedupe",
+      "phase": "grade",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 12506,
+      "at": "2026-12-26T05:45:02.030+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "04e2db5062f646c8"
+      ],
+      "correct": 6,
+      "tests": 6,
+      "passed": true,
+      "duration_ms": 52
+    },
+    {
+      "id": "9e95dad37d414208",
+      "trace_id": "f7425eca374a406d",
+      "task": "clip",
+      "phase": "plan",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 12563,
+      "at": "2026-12-26T05:45:02.087+00:00",
+      "status": "done",
+      "input": 158,
+      "output": 49,
+      "parents": [],
+      "load_ms": 6,
+      "inference_ms": 769,
+      "duration_ms": 859
+    },
+    {
+      "id": "0248e73f41914472",
+      "trace_id": "f7425eca374a406d",
+      "task": "clip",
+      "phase": "build",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 13422,
+      "at": "2026-12-26T05:45:02.947+00:00",
+      "status": "done",
+      "input": 268,
+      "output": 22,
+      "parents": [
+        "9e95dad37d414208"
+      ],
+      "load_ms": 19,
+      "inference_ms": 333,
+      "duration_ms": 427
+    },
+    {
+      "id": "1f2e3e7c13ac403c",
+      "trace_id": "f7425eca374a406d",
+      "task": "clip",
+      "phase": "design",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 13422,
+      "at": "2026-12-26T05:45:02.947+00:00",
+      "status": "done",
+      "input": 253,
+      "output": 67,
+      "parents": [
+        "9e95dad37d414208"
+      ],
+      "load_ms": 13,
+      "inference_ms": 971,
+      "duration_ms": 1145
+    },
+    {
+      "id": "584f5e32986041d4",
+      "trace_id": "f7425eca374a406d",
+      "task": "clip",
+      "phase": "review",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 14568,
+      "at": "2026-12-26T05:45:04.092+00:00",
+      "status": "done",
+      "input": 231,
+      "output": 74,
+      "parents": [
+        "0248e73f41914472",
+        "1f2e3e7c13ac403c"
+      ],
+      "load_ms": 11,
+      "inference_ms": 1083,
+      "duration_ms": 1218
+    },
+    {
+      "id": "2da847372f0143fb",
+      "trace_id": "f7425eca374a406d",
+      "task": "clip",
+      "phase": "grade",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 15787,
+      "at": "2026-12-26T05:45:05.311+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "584f5e32986041d4"
+      ],
+      "correct": 6,
+      "tests": 6,
+      "passed": true,
+      "duration_ms": 52
+    },
+    {
+      "id": "d131d21718244bcd",
+      "trace_id": "f7425eca374a406d",
+      "task": "streak",
+      "phase": "plan",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 15844,
+      "at": "2026-12-26T05:45:05.368+00:00",
+      "status": "done",
+      "input": 153,
+      "output": 56,
+      "parents": [],
+      "load_ms": 6,
+      "inference_ms": 927,
+      "duration_ms": 1021
+    },
+    {
+      "id": "54b65c093c714f7d",
+      "trace_id": "f7425eca374a406d",
+      "task": "streak",
+      "phase": "build",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 16866,
+      "at": "2026-12-26T05:45:06.390+00:00",
+      "status": "done",
+      "input": 270,
+      "output": 37,
+      "parents": [
+        "d131d21718244bcd"
+      ],
+      "load_ms": 22,
+      "inference_ms": 668,
+      "duration_ms": 762
+    },
+    {
+      "id": "75363cd5ccd74aa1",
+      "trace_id": "f7425eca374a406d",
+      "task": "streak",
+      "phase": "design",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 16866,
+      "at": "2026-12-26T05:45:06.390+00:00",
+      "status": "done",
+      "input": 217,
+      "output": 52,
+      "parents": [
+        "d131d21718244bcd"
+      ],
+      "load_ms": 10,
+      "inference_ms": 759,
+      "duration_ms": 923
+    },
+    {
+      "id": "4ea8258f06c1496a",
+      "trace_id": "f7425eca374a406d",
+      "task": "streak",
+      "phase": "review",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 17790,
+      "at": "2026-12-26T05:45:07.314+00:00",
+      "status": "done",
+      "input": 237,
+      "output": 58,
+      "parents": [
+        "54b65c093c714f7d",
+        "75363cd5ccd74aa1"
+      ],
+      "load_ms": 10,
+      "inference_ms": 859,
+      "duration_ms": 974
+    },
+    {
+      "id": "dc190fae9c06429b",
+      "trace_id": "f7425eca374a406d",
+      "task": "streak",
+      "phase": "grade",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 18765,
+      "at": "2026-12-26T05:45:08.289+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "4ea8258f06c1496a"
+      ],
+      "correct": 0,
+      "tests": 6,
+      "passed": false,
+      "duration_ms": 52
+    },
+    {
+      "id": "9f9b9ccb4c4f4c94",
+      "trace_id": "f7425eca374a406d",
+      "task": "streak",
+      "phase": "repair",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 18818,
+      "at": "2026-12-26T05:45:08.342+00:00",
+      "status": "done",
+      "input": 449,
+      "output": 42,
+      "parents": [
+        "dc190fae9c06429b"
+      ],
+      "load_ms": 20,
+      "inference_ms": 715,
+      "duration_ms": 837
+    },
+    {
+      "id": "95c72627c2f04da1",
+      "trace_id": "f7425eca374a406d",
+      "task": "streak",
+      "phase": "recheck",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 19655,
+      "at": "2026-12-26T05:45:09.180+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "9f9b9ccb4c4f4c94"
+      ],
+      "correct": 2,
+      "tests": 6,
+      "passed": false,
+      "duration_ms": 53
+    },
+    {
+      "id": "b52e838fbd9244dd",
+      "trace_id": "f7425eca374a406d",
+      "task": "p95",
+      "phase": "plan",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 19712,
+      "at": "2026-12-26T05:45:09.237+00:00",
+      "status": "done",
+      "input": 169,
+      "output": 57,
+      "parents": [],
+      "load_ms": 6,
+      "inference_ms": 913,
+      "duration_ms": 1004
+    },
+    {
+      "id": "30ad229036364157",
+      "trace_id": "f7425eca374a406d",
+      "task": "p95",
+      "phase": "build",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 20717,
+      "at": "2026-12-26T05:45:10.242+00:00",
+      "status": "done",
+      "input": 287,
+      "output": 33,
+      "parents": [
+        "b52e838fbd9244dd"
+      ],
+      "load_ms": 21,
+      "inference_ms": 503,
+      "duration_ms": 591
+    },
+    {
+      "id": "ea91402fd2834a55",
+      "trace_id": "f7425eca374a406d",
+      "task": "p95",
+      "phase": "design",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 20717,
+      "at": "2026-12-26T05:45:10.242+00:00",
+      "status": "done",
+      "input": 235,
+      "output": 68,
+      "parents": [
+        "b52e838fbd9244dd"
+      ],
+      "load_ms": 10,
+      "inference_ms": 1019,
+      "duration_ms": 1369
+    },
+    {
+      "id": "97518ce14e4c407d",
+      "trace_id": "f7425eca374a406d",
+      "task": "p95",
+      "phase": "review",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 22086,
+      "at": "2026-12-26T05:45:11.611+00:00",
+      "status": "done",
+      "input": 265,
+      "output": 66,
+      "parents": [
+        "30ad229036364157",
+        "ea91402fd2834a55"
+      ],
+      "load_ms": 10,
+      "inference_ms": 952,
+      "duration_ms": 1083
+    },
+    {
+      "id": "036675bdb67d47ad",
+      "trace_id": "f7425eca374a406d",
+      "task": "p95",
+      "phase": "grade",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 23170,
+      "at": "2026-12-26T05:45:12.694+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "97518ce14e4c407d"
+      ],
+      "correct": 6,
+      "tests": 6,
+      "passed": true,
+      "duration_ms": 54
+    },
+    {
+      "id": "3de86b8499084e40",
+      "trace_id": "f7425eca374a406d",
+      "task": "charge",
+      "phase": "plan",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 23228,
+      "at": "2026-12-26T05:45:12.753+00:00",
+      "status": "done",
+      "input": 159,
+      "output": 56,
+      "parents": [],
+      "load_ms": 6,
+      "inference_ms": 934,
+      "duration_ms": 1023
+    },
+    {
+      "id": "26b7f624f16049a6",
+      "trace_id": "f7425eca374a406d",
+      "task": "charge",
+      "phase": "build",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 24252,
+      "at": "2026-12-26T05:45:13.777+00:00",
+      "status": "done",
+      "input": 276,
+      "output": 25,
+      "parents": [
+        "3de86b8499084e40"
+      ],
+      "load_ms": 20,
+      "inference_ms": 439,
+      "duration_ms": 580
+    },
+    {
+      "id": "dac0f5de426b45c7",
+      "trace_id": "f7425eca374a406d",
+      "task": "charge",
+      "phase": "design",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 24252,
+      "at": "2026-12-26T05:45:13.777+00:00",
+      "status": "done",
+      "input": 210,
+      "output": 61,
+      "parents": [
+        "3de86b8499084e40"
+      ],
+      "load_ms": 11,
+      "inference_ms": 880,
+      "duration_ms": 1064
+    },
+    {
+      "id": "6fec4489b1a740a3",
+      "trace_id": "f7425eca374a406d",
+      "task": "charge",
+      "phase": "review",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 25317,
+      "at": "2026-12-26T05:45:14.841+00:00",
+      "status": "done",
+      "input": 233,
+      "output": 50,
+      "parents": [
+        "26b7f624f16049a6",
+        "dac0f5de426b45c7"
+      ],
+      "load_ms": 10,
+      "inference_ms": 725,
+      "duration_ms": 828
+    },
+    {
+      "id": "6ad654a1829747cf",
+      "trace_id": "f7425eca374a406d",
+      "task": "charge",
+      "phase": "grade",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 26145,
+      "at": "2026-12-26T05:45:15.670+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "6fec4489b1a740a3"
+      ],
+      "correct": 6,
+      "tests": 6,
+      "passed": true,
+      "duration_ms": 68
+    },
+    {
+      "id": "483a8814d8c24542",
+      "trace_id": "f7425eca374a406d",
+      "task": "retryable",
+      "phase": "plan",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 26218,
+      "at": "2026-12-26T05:45:15.742+00:00",
+      "status": "done",
+      "input": 176,
+      "output": 79,
+      "parents": [],
+      "load_ms": 9,
+      "inference_ms": 1129,
+      "duration_ms": 1225
+    },
+    {
+      "id": "5a1d98618a98439d",
+      "trace_id": "f7425eca374a406d",
+      "task": "retryable",
+      "phase": "build",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 27444,
+      "at": "2026-12-26T05:45:16.968+00:00",
+      "status": "done",
+      "input": 316,
+      "output": 43,
+      "parents": [
+        "483a8814d8c24542"
+      ],
+      "load_ms": 18,
+      "inference_ms": 703,
+      "duration_ms": 1090
+    },
+    {
+      "id": "afd6fab761d8438a",
+      "trace_id": "f7425eca374a406d",
+      "task": "retryable",
+      "phase": "design",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 27444,
+      "at": "2026-12-26T05:45:16.968+00:00",
+      "status": "done",
+      "input": 247,
+      "output": 109,
+      "parents": [
+        "483a8814d8c24542"
+      ],
+      "load_ms": 10,
+      "inference_ms": 1625,
+      "duration_ms": 1757
+    },
+    {
+      "id": "8bdc4abfdc4d4bea",
+      "trace_id": "f7425eca374a406d",
+      "task": "retryable",
+      "phase": "review",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 29202,
+      "at": "2026-12-26T05:45:18.726+00:00",
+      "status": "done",
+      "input": 323,
+      "output": 73,
+      "parents": [
+        "5a1d98618a98439d",
+        "afd6fab761d8438a"
+      ],
+      "load_ms": 10,
+      "inference_ms": 1057,
+      "duration_ms": 1199
+    },
+    {
+      "id": "0d1541c39f574bc0",
+      "trace_id": "f7425eca374a406d",
+      "task": "retryable",
+      "phase": "grade",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 30402,
+      "at": "2026-12-26T05:45:19.926+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "8bdc4abfdc4d4bea"
+      ],
+      "correct": 0,
+      "tests": 6,
+      "passed": false,
+      "duration_ms": 54
+    },
+    {
+      "id": "473687799d764933",
+      "trace_id": "f7425eca374a406d",
+      "task": "retryable",
+      "phase": "repair",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 30457,
+      "at": "2026-12-26T05:45:19.981+00:00",
+      "status": "done",
+      "input": 438,
+      "output": 43,
+      "parents": [
+        "0d1541c39f574bc0"
+      ],
+      "load_ms": 20,
+      "inference_ms": 752,
+      "duration_ms": 955
+    },
+    {
+      "id": "94f70adb5f5344c1",
+      "trace_id": "f7425eca374a406d",
+      "task": "retryable",
+      "phase": "recheck",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 31412,
+      "at": "2026-12-26T05:45:20.937+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "473687799d764933"
+      ],
+      "correct": 0,
+      "tests": 6,
+      "passed": false,
+      "duration_ms": 54
+    },
+    {
+      "id": "c2537fa563d44a3a",
+      "trace_id": "f7425eca374a406d",
+      "task": "batches",
+      "phase": "plan",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 31469,
+      "at": "2026-12-26T05:45:20.993+00:00",
+      "status": "done",
+      "input": 163,
+      "output": 53,
+      "parents": [],
+      "load_ms": 7,
+      "inference_ms": 871,
+      "duration_ms": 972
+    },
+    {
+      "id": "6e861061623543ca",
+      "trace_id": "f7425eca374a406d",
+      "task": "batches",
+      "phase": "build",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 32442,
+      "at": "2026-12-26T05:45:21.966+00:00",
+      "status": "done",
+      "input": 277,
+      "output": 36,
+      "parents": [
+        "c2537fa563d44a3a"
+      ],
+      "load_ms": 20,
+      "inference_ms": 608,
+      "duration_ms": 707
+    },
+    {
+      "id": "f50c4232aa8e4ce2",
+      "trace_id": "f7425eca374a406d",
+      "task": "batches",
+      "phase": "design",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 32442,
+      "at": "2026-12-26T05:45:21.966+00:00",
+      "status": "done",
+      "input": 262,
+      "output": 70,
+      "parents": [
+        "c2537fa563d44a3a"
+      ],
+      "load_ms": 13,
+      "inference_ms": 1181,
+      "duration_ms": 1322
+    },
+    {
+      "id": "d81afd49a0f843f0",
+      "trace_id": "f7425eca374a406d",
+      "task": "batches",
+      "phase": "review",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 33765,
+      "at": "2026-12-26T05:45:23.289+00:00",
+      "status": "done",
+      "input": 260,
+      "output": 66,
+      "parents": [
+        "6e861061623543ca",
+        "f50c4232aa8e4ce2"
+      ],
+      "load_ms": 12,
+      "inference_ms": 958,
+      "duration_ms": 1083
+    },
+    {
+      "id": "568e868ee2e041a7",
+      "trace_id": "f7425eca374a406d",
+      "task": "batches",
+      "phase": "grade",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 34848,
+      "at": "2026-12-26T05:45:24.373+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "d81afd49a0f843f0"
+      ],
+      "correct": 4,
+      "tests": 6,
+      "passed": false,
+      "duration_ms": 55
+    },
+    {
+      "id": "c8e600b4a8b043a1",
+      "trace_id": "f7425eca374a406d",
+      "task": "batches",
+      "phase": "repair",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 34904,
+      "at": "2026-12-26T05:45:24.428+00:00",
+      "status": "done",
+      "input": 348,
+      "output": 36,
+      "parents": [
+        "568e868ee2e041a7"
+      ],
+      "load_ms": 18,
+      "inference_ms": 590,
+      "duration_ms": 753
+    },
+    {
+      "id": "2f307b8729f346ef",
+      "trace_id": "f7425eca374a406d",
+      "task": "batches",
+      "phase": "recheck",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 35658,
+      "at": "2026-12-26T05:45:25.182+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "c8e600b4a8b043a1"
+      ],
+      "correct": 4,
+      "tests": 6,
+      "passed": false,
+      "duration_ms": 52
+    },
+    {
+      "id": "1e32fcdeff174a48",
+      "trace_id": "f7425eca374a406d",
+      "task": "window",
+      "phase": "plan",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 35714,
+      "at": "2026-12-26T05:45:25.238+00:00",
+      "status": "done",
+      "input": 174,
+      "output": 54,
+      "parents": [],
+      "load_ms": 6,
+      "inference_ms": 769,
+      "duration_ms": 1062
+    },
+    {
+      "id": "f20f7720ab9c4c52",
+      "trace_id": "f7425eca374a406d",
+      "task": "window",
+      "phase": "build",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 36777,
+      "at": "2026-12-26T05:45:26.301+00:00",
+      "status": "done",
+      "input": 289,
+      "output": 81,
+      "parents": [
+        "1e32fcdeff174a48"
+      ],
+      "load_ms": 19,
+      "inference_ms": 1329,
+      "duration_ms": 1419
+    },
+    {
+      "id": "a3ec3b36a77d40fd",
+      "trace_id": "f7425eca374a406d",
+      "task": "window",
+      "phase": "design",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 36777,
+      "at": "2026-12-26T05:45:26.301+00:00",
+      "status": "done",
+      "input": 252,
+      "output": 69,
+      "parents": [
+        "1e32fcdeff174a48"
+      ],
+      "load_ms": 10,
+      "inference_ms": 1032,
+      "duration_ms": 1360
+    },
+    {
+      "id": "aba2b60115e04554",
+      "trace_id": "f7425eca374a406d",
+      "task": "window",
+      "phase": "review",
+      "agent": "reviewer",
+      "model": "qwen3.5:4b",
+      "start_ms": 38197,
+      "at": "2026-12-26T05:45:27.722+00:00",
+      "status": "done",
+      "input": 314,
+      "output": 101,
+      "parents": [
+        "f20f7720ab9c4c52",
+        "a3ec3b36a77d40fd"
+      ],
+      "load_ms": 9,
+      "inference_ms": 1470,
+      "duration_ms": 1614
+    },
+    {
+      "id": "aaaf54fa2b9a486b",
+      "trace_id": "f7425eca374a406d",
+      "task": "window",
+      "phase": "grade",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 39811,
+      "at": "2026-12-26T05:45:29.336+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "aba2b60115e04554"
+      ],
+      "correct": 3,
+      "tests": 7,
+      "passed": false,
+      "duration_ms": 58
+    },
+    {
+      "id": "240fa039a78e4e2e",
+      "trace_id": "f7425eca374a406d",
+      "task": "window",
+      "phase": "repair",
+      "agent": "coder",
+      "model": "qwen2.5-coder:7b",
+      "start_ms": 39870,
+      "at": "2026-12-26T05:45:29.394+00:00",
+      "status": "done",
+      "input": 474,
+      "output": 55,
+      "parents": [
+        "aaaf54fa2b9a486b"
+      ],
+      "load_ms": 39,
+      "inference_ms": 888,
+      "duration_ms": 1126
+    },
+    {
+      "id": "89a6ea41bb0b4f4f",
+      "trace_id": "f7425eca374a406d",
+      "task": "window",
+      "phase": "recheck",
+      "agent": "eval",
+      "model": "fixed-tests",
+      "start_ms": 40997,
+      "at": "2026-12-26T05:45:30.521+00:00",
+      "status": "done",
+      "input": 0,
+      "output": 0,
+      "parents": [
+        "240fa039a78e4e2e"
+      ],
+      "correct": 3,
+      "tests": 7,
+      "passed": false,
+      "duration_ms": 52
+    },
+    {
+      "id": "b729d0da72324e92",
+      "trace_id": "f7425eca374a406d",
+      "task": "window",
+      "phase": "summary",
+      "agent": "lead",
+      "model": "qwen3.5:9b",
+      "start_ms": 41050,
+      "at": "2026-12-26T05:45:30.574+00:00",
+      "status": "done",
+      "input": 162,
+      "output": 56,
+      "parents": [
+        "284e7b807fc1402c",
+        "dfb92bdbc90a4db2",
+        "02fa7cef4bc645be",
+        "2da847372f0143fb",
+        "95c72627c2f04da1",
+        "036675bdb67d47ad",
+        "6ad654a1829747cf",
+        "94f70adb5f5344c1",
+        "2f307b8729f346ef",
+        "89a6ea41bb0b4f4f"
+      ],
+      "load_ms": 6,
+      "inference_ms": 789,
+      "duration_ms": 1143
+    }
+  ],
+  "nodes": [
+    {
+      "role": "lead",
+      "model": "qwen3.5:9b",
+      "ready": true,
+      "digest": "56671c2ab938",
+      "quant": "Q4_K_M",
+      "loaded": true,
+      "vram_mib": 5372
+    },
+    {
+      "role": "coder",
+      "model": "qwen2.5-coder:7b",
+      "ready": true,
+      "digest": "dae161e27b0e",
+      "quant": "Q4_K_M",
+      "loaded": true,
+      "vram_mib": 4528
+    },
+    {
+      "role": "reviewer",
+      "model": "qwen3.5:4b",
+      "ready": true,
+      "digest": "d8b0f5e9760c",
+      "quant": "Q4_K_M",
+      "loaded": true,
+      "vram_mib": 3014
+    }
+  ],
+  "suite": "cluster-utils-1",
+  "prompts": "expr-ko-3",
+  "metrics": {
+    "initial": {
+      "passed": 5,
+      "tasks": 10,
+      "pass_pct": 50.0,
+      "tests_passed": 37,
+      "tests": 61,
+      "median_ms": 3473,
+      "tokens": 11840,
+      "avg_tokens": 1184.0
+    },
+    "final": {
+      "passed": 6,
+      "tasks": 10,
+      "pass_pct": 60.0,
+      "tests_passed": 45,
+      "tests": 61,
+      "median_ms": 4052,
+      "tokens": 14215,
+      "avg_tokens": 1421.5
+    },
+    "gain_pp": 10.0,
+    "recovered": 1,
+    "retries": 5,
+    "extra_tokens": 2375
+  },
+  "models": {
+    "lead": "qwen3.5:9b",
+    "coder": "qwen2.5-coder:7b",
+    "reviewer": "qwen3.5:4b"
+  },
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "max_repairs": 1
+  },
+  "started": "2026-12-26T05:44:49.524+00:00",
+  "summary": {
+    "conclusion": "총 10 개의 작업 중 6 개가 통과되었고, streak, retryable, batches, window 항목이 여전히 실패했습니다.",
+    "follow_up": "streak, retryable, batches, window 항목에 대한 추가 검토가 필요합니다."
+  },
+  "duration_ms": 42193,
+  "finished": "2026-12-26T05:45:31.717+00:00",
+  "total_tokens": 14433
+}

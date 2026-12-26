@@ -95,8 +95,8 @@ class Store:
         self.root.mkdir(parents=True, exist_ok=True)
         self.data = {}
         self.current = None
-        seed = Path(__file__).resolve().parents[1] / "evidence" / "report.json"
-        for file in ([seed] if seed.is_file() else []) + list(self.root.glob("*.json")):
+        # The public reference is served separately. Never mix it into private history.
+        for file in self.root.glob("*.json"):
             try:
                 r = json.loads(file.read_text(encoding="utf-8"))
                 if not re.fullmatch(r"[a-f0-9]{16}", r["id"]):

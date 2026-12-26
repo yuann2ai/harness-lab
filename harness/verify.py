@@ -125,5 +125,10 @@ def check_files(report):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("report", nargs="?", type=Path, default=Path("evidence/report.json"))
+    parser.add_argument(
+        "report",
+        nargs="?",
+        type=Path,
+        default=Path(__file__).parent / "web" / "evidence" / "report.json",
+    )
     print(json.dumps(check_files(parser.parse_args().report), indent=2))
