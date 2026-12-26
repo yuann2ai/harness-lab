@@ -11,6 +11,7 @@ from harness.grade import grade
 from harness.interpreter import Expression, same
 from harness.reports import Store, bundle, report_files
 from harness.suite import INDEX, TASKS, selected
+from harness.verify import verify
 
 
 @pytest.mark.parametrize("task", TASKS, ids=lambda task: task.key)
@@ -81,6 +82,7 @@ def test_full_graph_and_exports(tmp_path):
     asyncio.run(Run(rid, "fixture", fixture_call, record).execute(keys))
     saved = Store(tmp_path).data[rid]
     assert saved["status"] == "done" and saved["total_tokens"] == 0
+    assert verify(saved) == saved["metrics"]
     m = saved["metrics"]
     assert (m["initial"]["passed"], m["final"]["passed"], m["gain_pp"], m["retries"]) == (6, 10, 40, 4)
     assert m["final"]["tests"] == 61
@@ -101,6 +103,9 @@ def test_full_graph_and_exports(tmp_path):
         assert json.loads(z.read("report.json")) == saved
         assert z.read("cases/charge/final.py.txt").startswith(b"def charge")
         assert not any(n.endswith(".py") for n in z.namelist())
+    saved["cases"][0]["final"]["tests"][0]["expected"] = "incorrect"
+    with pytest.raises(ValueError, match="cannot reproduce"):
+        verify(saved)
 
 
 def test_bad_repair_remains_failed_and_stops():

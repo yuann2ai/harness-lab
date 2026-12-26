@@ -17,7 +17,7 @@ ACTIONS = {
     "repair": "coder",
     "summary": "lead",
 }
-REVISION = "expr-ko-1"
+REVISION = "expr-ko-2"
 FIELDS = {
     "plan": {"approach": "string", "boundary": "string"},
     "build": {"expression": "string"},
@@ -30,7 +30,7 @@ SYSTEM = {
     "plan": "You lead a Python implementation team. Give one short algorithm hint and one boundary to check. Do not give code. English, under 30 words per field.",
     "build": "Write one pure Python 3.11 return expression. Return it in expression without return, assignment, code fences or function definition.",
     "repair": "Correct the previous expression using the failing example and contract. Produce one pure Python 3.11 expression with no return, no assignment, no markdown. Generalize to all inputs.",
-    "design": "Independently design one discriminative edge case. args_json is a JSON string encoding a JSON ARRAY of positional arguments (wrap a single list argument inside another array). expected_json is a JSON string encoding the expected JSON result. Use null for None. Explain the choice briefly in Korean.",
+    "design": "Design ONE tiny edge case, using no more than FOUR values per list. Never enumerate a full range. args_json encodes the positional arguments as a JSON array. Wrap a single list argument in an outer array, e.g. [[2,1]]. expected_json encodes the result as JSON. Use null for None. Give one short reason in Korean.",
     "review": "Independently review the proposed expression against the contract and your example. Give a boolean verdict, and one concrete reason or fix in Korean. Your opinion never changes a test result.",
     "summary": "Summarize the supplied run in two concise Korean sentences, one per field. State what needs further checking. Use supplied numbers only. Do not claim that all issues are solved.",
 }
@@ -80,13 +80,59 @@ def status(role):
     return state
 
 
+def _decode(action, content):
+    result = json.loads(content)
+    if not isinstance(result, dict):
+        raise TypeError("invalid model response")
+    data = {}
+    for field, kind in FIELDS[action].items():
+        val = result[field]
+        if kind == "string":
+            if not isinstance(val, str) or len(val) > (820 if field == "expression" else 600):
+                raise ValueError("invalid model string")
+            val.encode("utf-8")
+            data[field] = val.strip()
+        elif type(val) is bool:
+            data[field] = val
+        else:
+            raise ValueError("invalid model boolean")
+    if "expression" in data:
+        data["expression"] = data["expression"].removeprefix("return ").strip()
+    return data
+
+
+def repair_context(task, original, failure, review):
+    if failure.get("error") == "NameError":
+        return {
+            "expression": original,
+            "input_names": task.names,
+            "failure": failure,
+            "review_opinion": review["note"],
+        }
+    if "actual" in failure:
+        # Describe a failing path in terms of the contract. A contradictory approval
+        # from the reviewer is not evidence and must not override the fixed test.
+        return {
+            "expression": original,
+            "failure": failure,
+            "bound_inputs": dict(zip(task.names, failure["args"], strict=True)),
+            "required_change": "Re-evaluate the failing branch. Return the expected type and value for all inputs.",
+        }
+    return {"expression": original, "failure": failure, "note": review["note"]}
+
+
 def infer(role, action, key, context):
     if ACTIONS.get(action) != role or key not in INDEX:
         raise ValueError("invalid role or task")
     task = INDEX[key]
     system = SYSTEM[action]
+    undeclared = action == "repair" and context.get("failure", {}).get("error") == "NameError"
+    if undeclared:
+        system = "The previous answer FAILED. Change it. Check exact input names, the specified return type and the example that failed. A review may be incorrect. Prefer the fixed test over a review opinion. Resolve any undefined names using the signature and permitted builtins. Produce one corrected, general Python 3.11 expression. No return keyword, no assignment or markdown."
     if action in ("build", "repair"):
         system += RULES
+    if undeclared:
+        system += f" The only function inputs are: {task.params}. Keep those variable names verbatim."
     schema = {
         "type": "object",
         "properties": {name: {"type": kind} for name, kind in FIELDS[action].items()},
@@ -114,22 +160,23 @@ def infer(role, action, key, context):
     if role != "coder":
         payload["think"] = False
     res = local("POST", "/api/chat", payload, timeout=165)
-    result = json.loads(res["message"]["content"])
-    data = {}
-    for field, kind in FIELDS[action].items():
-        val = result[field]
-        if kind == "string":
-            if not isinstance(val, str):
-                raise ValueError("invalid model string")
-            data[field] = val.strip()[: 820 if field == "expression" else 360]
-        elif type(val) is bool:
-            data[field] = val
-        else:
-            raise ValueError("invalid model boolean")
-    if "expression" in data:
-        data["expression"] = data["expression"].removeprefix("return ").strip()
+    warning = None
+    try:
+        data = _decode(action, res["message"]["content"])
+    except (ValueError, KeyError, TypeError, RecursionError):
+        # A missing advisory is not a verdict. Never substitute fixtures for an inference.
+        if action not in ("design", "review"):
+            raise
+        warning = "OutputLimit" if res.get("done_reason") == "length" else "InvalidJSON"
+        note = "응답 형식 오류로 검증 의견을 사용할 수 없습니다."
+        data = (
+            {"args_json": "", "expected_json": "", "reason": note}
+            if action == "design"
+            else {"verdict": None, "note": note}
+        )
     return {
         "data": data,
+        "warning": warning,
         "input": int(res.get("prompt_eval_count", 0)),
         "output": int(res.get("eval_count", 0)),
         "load_ms": round(res.get("load_duration", 0) / 1e6),

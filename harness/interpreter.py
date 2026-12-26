@@ -131,6 +131,8 @@ class Expression:
         if isinstance(n, ast.Constant):
             return n.value
         if isinstance(n, ast.Name):
+            if n.id not in env:
+                raise NameError(n.id)
             return env[n.id]
         if isinstance(n, (ast.List, ast.Tuple, ast.Set)):
             return {ast.List: list, ast.Tuple: tuple, ast.Set: set}[type(n)](map(ev, n.elts))
@@ -226,6 +228,8 @@ class Expression:
                     if len(r) > 256:
                         raise ValueError("range limit")
                     return list(r)
+                if func.id not in BUILTINS:
+                    raise NameError(func.id)
                 return BUILTINS[func.id](*map(ev, n.args), **kw)
             if isinstance(func, ast.Attribute):
                 if isinstance(func.value, ast.Name):
@@ -265,6 +269,11 @@ def grade(source, params, rows):
             if type(value) in (set, tuple, dict) or len(json.dumps(value, ensure_ascii=False)) > 1200:
                 raise ValueError("output type or size")
             row.update(actual=value, passed=same(value, expect))
+        except NameError as exc:
+            row["error"] = "NameError"
+            row["diagnostic"] = (
+                f"Undefined name {str(exc)[:48]}. Use only inputs {', '.join(params)} and permitted builtins. No imports."
+            )
         except (
             ArithmeticError,
             LookupError,

@@ -10,7 +10,7 @@ from typing import TypedDict
 
 from . import grade as scoring
 from .metrics import metrics, total_tokens
-from .models import ACTIONS, REVISION, TAGS
+from .models import ACTIONS, REVISION, TAGS, repair_context
 from .suite import VERSION, selected
 
 
@@ -75,6 +75,8 @@ class Run:
                 reply = await self.call(role, phase, key, context)
                 result = reply["data"]
                 fact.update({k: reply[k] for k in ("input", "output", "load_ms", "inference_ms")})
+                if reply.get("warning"):
+                    fact["warning"] = reply["warning"]
             fact["status"] = "done"
             self.parents[(key, phase)] = fact["id"]
             return result
@@ -120,7 +122,7 @@ class Run:
                 "repair": await self.span(
                     key,
                     "repair",
-                    {**s["build"], "failure": fail, "note": s["review"]["note"]},
+                    repair_context(task, s["build"]["expression"], fail, s["review"]),
                     ["grade"],
                 )
             }
