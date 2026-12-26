@@ -363,10 +363,12 @@ function generationStats() {
       const calls = run.spans.filter((s) => s.agent === role && s.status === "done" && s.inference_ms > 0);
       if (!calls.length) return "";
       const total = (k) => calls.reduce((s, item) => s + (item[k] || 0), 0);
-      return `<div class="between"><span>${labels[role]} · ${calls.length}회</span><b>${f((total("output") * 1000) / total("inference_ms"))} 토큰/초</b></div>`;
+      const loaded = run.nodes?.find((n) => n.role === role)?.loaded;
+      const atStart = loaded == null ? "" : loaded ? " · 적재됨" : " · 대기";
+      return `<div class="speed-row"><div class="between"><span>${labels[role]} · ${calls.length}회</span><b>${f((total("output") * 1000) / total("inference_ms"))} 토큰/초</b></div><small>첫 호출 로딩 ${ms(calls[0].load_ms)}${atStart ? "　/　실행 직전" + atStart : ""}</small></div>`;
     })
     .join("");
-  return `<div class="note"><h3>선택한 실행의 생성 속도</h3>${entries}<p>출력 토큰 수를 모델 생성 시간으로 나눈 값입니다. 로딩, 입력 처리, 네트워크 시간은 제외합니다. 모델과 작업이 달라 엔진 간 비교에는 사용할 수 없습니다.</p></div>`;
+  return `<div class="note"><h3>선택한 실행의 생성 속도</h3>${entries}<p>출력 토큰 합계를 생성 시간 합계로 나눈 값입니다. 로딩, 입력 처리, 네트워크 시간은 제외합니다. 모델과 작업이 달라 엔진 간 비교에는 사용할 수 없습니다.</p></div>`;
 }
 function showFleet() {
   modal(

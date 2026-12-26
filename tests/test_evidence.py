@@ -7,10 +7,22 @@ from zipfile import ZipFile
 import pytest
 
 from harness.study import REFERENCE, study, summarize
+from harness.verify import check_files
 
 
 def records():
     return [json.loads(p.read_text(encoding="utf-8")) for p in REFERENCE]
+
+
+def test_after_idle_is_verified_separately():
+    path = REFERENCE[1].with_name("after-idle.json")
+    assert check_files(path)["final"]["tests_passed"] == 45
+    idle = json.loads(path.read_text(encoding="utf-8"))
+    assert idle["duration_ms"] == 54_744
+    assert not any(n["loaded"] for n in idle["nodes"])
+    assert [s["load_ms"] for s in idle["spans"][:3]] == [3314, 7491, 4305]
+    with pytest.raises(ValueError, match="conditions"):
+        summarize([records()[0], idle])
 
 
 def test_published_runs_replay_and_match_report():

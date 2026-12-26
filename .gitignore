@@ -23,6 +23,7 @@
 !/docs/repeats/
 !/docs/repeats/run-02.json
 !/docs/repeats/run-03.json
+!/docs/repeats/after-idle.json
 !/harness/web/evidence/
 !/harness/web/evidence/report.json
 !/harness/web/evidence/traces.jsonl

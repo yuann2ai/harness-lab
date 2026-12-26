@@ -18,7 +18,9 @@ REFERENCE = [
 
 
 def conditions(run):
-    inventory = sorted((n["role"], n["model"], n["digest"], n.get("quant")) for n in run["nodes"])
+    inventory = sorted(
+        (n["role"], n["model"], n["digest"], n.get("quant"), n.get("loaded")) for n in run["nodes"]
+    )
     return run["keys"], run["suite"], run["prompts"], run["settings"], inventory
 
 
